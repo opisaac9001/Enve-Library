@@ -1,0 +1,237 @@
+import {effect, inject, Service} from '@angular/core';
+import {lastValueFrom, Observable, throwError} from 'rxjs';
+import {HttpClient, HttpErrorResponse, HttpParams} from '@angular/common/http';
+import {catchError, tap} from 'rxjs/operators';
+import {Book, BookDeletionResponse, BookSetting, BookStatusUpdateResponse, CreatePhysicalBookRequest, PersonalRatingUpdateResponse, ReadStatus} from '../model/book.model';
+import {API_CONFIG} from '../../../core/config/api-config';
+import {MessageService} from '@openng/optimus-ui/api';
+import {ResetProgressType} from '../../../shared/constants/reset-progress-type';
+import {AuthService} from '../../../shared/service/auth.service';
+import {TaskProgressPayload} from '../../settings/task-management/task.service';
+import {BookSocketService} from './book-socket.service';
+import type {BookCoverPatch} from './legacy-book-cache';
+import {BookPatchService} from './book-patch.service';
+import {TranslocoService} from '@jsverse/transloco';
+import {queryOptions, QueryClient} from '@tanstack/angular-query';
+import {
+  BOOKS_QUERY_KEY,
+  bookDetailQueryKey,
+} from './book-query-keys';
+import {invalidateAllBookQueries} from '../data/book-query-cache';
+import {
+  invalidateAllBookCaches,
+  invalidateDeletedBookQueries,
+  patchBooksInCache,
+} from './legacy-book-cache';
+
+@Service()
+export class BookService {
+  private readonly http = inject(HttpClient);
+  private readonly messageService = inject(MessageService);
+  private readonly authService = inject(AuthService);
+  private readonly bookSocketService = inject(BookSocketService);
+  private readonly bookPatchService = inject(BookPatchService);
+  private readonly queryClient = inject(QueryClient);
+  private readonly t = inject(TranslocoService);
+
+  private readonly url = `${API_CONFIG.BASE_URL}/api/v1/books`;
+  private readonly token = this.authService.token;
+
+  constructor() {
+    effect(() => {
+      const token = this.token();
+      if (token === null) {
+        this.queryClient.removeQueries({queryKey: BOOKS_QUERY_KEY});
+      }
+    });
+  }
+
+  booksQueryOptions() {
+    return queryOptions({
+      queryKey: BOOKS_QUERY_KEY,
+      queryFn: () => lastValueFrom(this.http.get<Book[]>(this.url, {params: {stripForListView: false}})),
+    });
+  }
+
+  bookDetailQueryOptions(bookId: number, withDescription: boolean) {
+    return queryOptions({
+      queryKey: bookDetailQueryKey(bookId, withDescription),
+      queryFn: () => lastValueFrom(this.http.get<Book>(`${this.url}/${bookId}`, {
+        params: {
+          withDescription: withDescription.toString()
+        }
+      }))
+    });
+  }
+
+  ensureBookDetail(bookId: number, withDescription: boolean): Promise<Book> {
+    return this.queryClient.query({...this.bookDetailQueryOptions(bookId, withDescription), staleTime: 'static'});
+  }
+
+  /**
+   * Always fetches book detail from the server, bypassing the cache.
+   *
+   * Used by reader components on initialization to guarantee the latest reading position.
+   * While optimistic cache updates keep progress current within a single session,
+   * this network request is necessary to pick up progress saved on another device or browser.
+   */
+  fetchFreshBookDetail(bookId: number, withDescription: boolean): Promise<Book> {
+    return this.queryClient.query({
+      ...this.bookDetailQueryOptions(bookId, withDescription),
+      staleTime: 0,
+    });
+  }
+
+  removeBooksFromShelf(shelfId: number): void {
+    this.queryClient.setQueryData<Book[]>(BOOKS_QUERY_KEY, current =>
+      current?.map(book => ({
+        ...book,
+        shelves: book.shelves?.filter(shelf => shelf.id !== shelfId),
+      }))
+    );
+    void invalidateAllBookQueries(this.queryClient);
+  }
+
+  /*------------------ Book Operations ------------------*/
+
+  deleteBooks(ids: Set<number>): Observable<BookDeletionResponse> {
+    const idList = Array.from(ids);
+    const params = new HttpParams().set('ids', idList.join(','));
+
+    return this.http.delete<BookDeletionResponse>(this.url, {params}).pipe(
+      tap(response => {
+        const deletedIds = response.deleted.length > 0 ? response.deleted : idList;
+        invalidateDeletedBookQueries(this.queryClient, deletedIds);
+
+        if (response.failedFileDeletions?.length > 0) {
+          this.messageService.add({
+            severity: 'warn',
+            summary: this.t.translate('book.bookService.toast.someFilesNotDeletedSummary'),
+            detail: this.t.translate('book.bookService.toast.someFilesNotDeletedDetail', {fileNames: response.failedFileDeletions.join(', ')}),
+          });
+        } else {
+          this.messageService.add({
+            severity: 'success',
+            summary: this.t.translate('book.bookService.toast.booksDeletedSummary'),
+            detail: this.t.translate('book.bookService.toast.booksDeletedDetail', {count: idList.length}),
+          });
+        }
+      }),
+      catchError(error => {
+        this.messageService.add({
+          severity: 'error',
+          summary: this.t.translate('book.bookService.toast.deleteFailedSummary'),
+          detail: error?.error?.message || error?.message || this.t.translate('book.bookService.toast.deleteFailedDetail'),
+        });
+        return throwError(() => error);
+      })
+    );
+  }
+
+  updateBookShelves(bookIds: Set<number | undefined>, shelvesToAssign: Set<number | null | undefined>, shelvesToUnassign: Set<number | null | undefined>): Observable<Book[]> {
+    return this.bookPatchService.updateBookShelves(bookIds, shelvesToAssign, shelvesToUnassign);
+  }
+
+  createPhysicalBook(request: CreatePhysicalBookRequest): Observable<Book> {
+    return this.http.post<Book>(`${this.url}/physical`, request).pipe(
+      tap(newBook => {
+        void invalidateAllBookCaches(this.queryClient);
+        this.messageService.add({
+          severity: 'success',
+          summary: this.t.translate('book.bookService.toast.physicalBookCreatedSummary'),
+          detail: this.t.translate('book.bookService.toast.physicalBookCreatedDetail', {title: newBook.metadata?.title || 'Book'})
+        });
+      }),
+      catchError(error => {
+        if (!(error instanceof HttpErrorResponse && error.status === 409)) {
+          this.messageService.add({
+            severity: 'error',
+            summary: this.t.translate('book.bookService.toast.creationFailedSummary'),
+            detail: error?.error?.message || error?.message || this.t.translate('book.bookService.toast.creationFailedDetail')
+          });
+        }
+        return throwError(() => error);
+      })
+    );
+  }
+
+  togglePhysicalFlag(bookId: number, physical: boolean): Observable<Book> {
+    return this.http.patch<Book>(`${this.url}/${bookId}/physical`, null, {params: {physical}}).pipe(
+      tap(updatedBook => {
+        patchBooksInCache(this.queryClient, [updatedBook]);
+      })
+    );
+  }
+
+  /*------------------ Reading & Viewer Settings ------------------*/
+
+  getBookSetting(bookId: number, bookFileId: number): Observable<BookSetting> {
+    return this.http.get<BookSetting>(`${this.url}/${bookId}/viewer-setting?bookFileId=${bookFileId}`);
+  }
+
+  updateViewerSetting(bookSetting: BookSetting, bookId: number): Observable<void> {
+    return this.http.put<void>(`${this.url}/${bookId}/viewer-setting`, bookSetting);
+  }
+
+  /*------------------ Progress & Status Tracking ------------------*/
+
+  savePdfProgress(bookId: number, page: number, percentage: number, bookFileId?: number): Observable<void> {
+    return this.bookPatchService.savePdfProgress(bookId, page, percentage, bookFileId);
+  }
+
+  saveCbxProgress(bookId: number, page: number, percentage: number, bookFileId?: number): Observable<void> {
+    return this.bookPatchService.saveCbxProgress(bookId, page, percentage, bookFileId);
+  }
+
+  updateDateFinished(bookId: number, dateFinished: string | null): Observable<void> {
+    return this.bookPatchService.updateDateFinished(bookId, dateFinished);
+  }
+
+  resetProgress(bookIds: number | number[], type: ResetProgressType): Observable<BookStatusUpdateResponse[]> {
+    return this.bookPatchService.resetProgress(bookIds, type);
+  }
+
+  updateBookReadStatus(bookIds: number | number[], status: ReadStatus): Observable<BookStatusUpdateResponse[]> {
+    return this.bookPatchService.updateBookReadStatus(bookIds, status);
+  }
+
+  /*------------------ Personal Rating ------------------*/
+
+  resetPersonalRating(bookIds: number | number[]): Observable<PersonalRatingUpdateResponse[]> {
+    return this.bookPatchService.resetPersonalRating(bookIds);
+  }
+
+  updatePersonalRating(bookIds: number | number[], rating: number): Observable<PersonalRatingUpdateResponse[]> {
+    return this.bookPatchService.updatePersonalRating(bookIds, rating);
+  }
+
+  /*------------------ Websocket Handlers ------------------*/
+
+  handleNewlyCreatedBook(book: Book): void {
+    this.bookSocketService.handleNewlyCreatedBook(book);
+  }
+
+  handleRemovedBookIds(removedBookIds: number[]): void {
+    this.bookSocketService.handleRemovedBookIds(removedBookIds);
+  }
+
+  handleBookUpdate(payload: Book | readonly number[]): void {
+    this.bookSocketService.handleBookUpdate(payload);
+  }
+
+  handleBookMetadataUpdate(bookId: number): void {
+    this.bookSocketService.handleBookMetadataUpdate(bookId);
+  }
+
+  handleMultipleBookCoverPatches(patches: readonly BookCoverPatch[]): void {
+    this.bookSocketService.handleMultipleBookCoverPatches(patches);
+  }
+
+  handleTaskProgress(payload: TaskProgressPayload): void {
+    this.bookSocketService.handleTaskProgress(payload);
+  }
+
+  handleReconnect(): void {
+    this.bookSocketService.handleReconnect();
+  }
+}

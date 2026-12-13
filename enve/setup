@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+if [ -e .env ]; then
+  echo 'Keeping existing .env. See README.md for configuration.' >&2
+  exit 1
+fi
+command -v openssl >/dev/null || { echo 'OpenSSL is required.' >&2; exit 1; }
+tmp=$(mktemp .env.XXXXXXXX)
+trap 'rm -f "$tmp"' EXIT
+cp .env.example "$tmp"
+for key in POSTGRES_PASSWORD JWT_SECRET SETUP_BOOTSTRAP_TOKEN EMAIL_ENCRYPTION_KEY MIGRATION_ENCRYPTION_KEY BOOK_REQUEST_ENCRYPTION_KEY AI_ENCRYPTION_KEY; do
+  value=$(openssl rand -hex 32)
+  printf '%s=%s\n' "$key" "$value" >>"$tmp"
+done
+ln "$tmp" .env
+mkdir -p -m 755 books
+echo 'Created .env for local access. Review the address and library folder before starting.'

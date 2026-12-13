@@ -1,0 +1,56 @@
+import {ChangeDetectionStrategy, Component, inject, Input, output} from '@angular/core';
+import {ProgressBar} from '@openng/optimus-ui/progressbar';
+import {Button} from '@openng/optimus-ui/button';
+import {Tooltip} from '@openng/optimus-ui/tooltip';
+import {TranslocoPipe} from '@jsverse/transloco';
+import {SeriesSummary} from '../../model/series.model';
+import {BookNavigationService} from '../../../book/service/book-navigation.service';
+import {UrlHelperService} from '../../../../shared/service/url-helper.service';
+import {CoverComponent} from '../../../../shared/components/cover/cover.component';
+
+@Component({
+  selector: 'app-series-card',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './series-card.component.html',
+  styleUrls: ['./series-card.component.scss'],
+  imports: [ProgressBar, Button, Tooltip, TranslocoPipe, CoverComponent]
+})
+export class SeriesCardComponent {
+  protected urlHelper = inject(UrlHelperService);
+  private readonly bookNavigation = inject(BookNavigationService);
+
+  @Input({required: true}) series!: SeriesSummary;
+  readonly cardClick = output<SeriesSummary>();
+
+  get progressPercent(): number {
+    return Math.round(this.series.progress * 100);
+  }
+
+  get authorsDisplay(): string {
+    if (!this.series.authors.length) return '';
+    if (this.series.authors.length <= 2) return this.series.authors.join(', ');
+    return this.series.authors.slice(0, 2).join(', ') + ' +' + (this.series.authors.length - 2);
+  }
+
+  getCoverUrl(index: number): string | null {
+    const book = this.series.coverBooks[index];
+    if (!book) return null;
+    const isAudiobook = book.primaryFile?.bookType === 'AUDIOBOOK';
+    return isAudiobook
+      ? this.urlHelper.getAudiobookThumbnailUrl(book.id, book.metadata?.audiobookCoverUpdatedOn)
+      : this.urlHelper.getThumbnailUrl(book.id, book.metadata?.coverUpdatedOn);
+  }
+
+  onCardClick(event: Event): void {
+    event.stopPropagation();
+    this.cardClick.emit(this.series);
+  }
+
+  readNext(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.series.nextUnread) {
+      this.bookNavigation.readBook(this.series.nextUnread);
+    }
+  }
+}

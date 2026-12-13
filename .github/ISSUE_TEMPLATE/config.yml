@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Enve Library setup
+    url: https://github.com/opisaac9001/Enve-Library#quick-start
+    about: Installation, shared media and connecting Enve Book Player
+  - name: Enve Book Player
+    url: https://github.com/opisaac9001/Enve-Book-Player/issues
+    about: Report a problem with the iOS or Android player
+  - name: Enve community
+    url: https://discord.gg/Hw4nmXRehb
+    about: Meet other readers and get help with setup

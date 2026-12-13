@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; prefix: 'app'">
+@if (loading()) {
+  <div class="splash-screen">
+    <div class="splash-content">
+      <img class="logo" src="assets/favicon.svg" alt="">
+      @if (offline()) {
+        <h1>{{ t('offline') }}</h1>
+        <p>{{ t('offlineLoadingDescription') }}</p>
+        <p>{{ t('offlineDescription') }}</p>
+      } @else {
+        <h1>{{ t('loading') }}</h1>
+        <p>{{ t('loadingDescription') }}</p>
+        <div class="loader"></div>
+      }
+    </div>
+  </div>
+} @else if (offline()) {
+  <div class="splash-screen">
+    <div class="splash-content">
+      <img class="logo" src="assets/favicon.svg" alt="">
+      <h1>{{ t('offline') }}</h1>
+      <p>{{ t('connectionLost') }}</p>
+      <button type="button" class="retry-btn" (click)="reload()">{{ 'common.retry' | transloco }}</button>
+    </div>
+  </div>
+} @else {
+  <p-confirmDialog />
+  <p-toast />
+  <app-command-palette />
+  <router-outlet />
+}
+</ng-container>

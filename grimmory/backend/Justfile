@@ -1,0 +1,55 @@
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+gradle := "./gradlew"
+
+# Show the backend recipes available in this directory.
+help:
+    @just --list
+
+# Print the backend Gradle and JVM versions.
+version:
+    {{ gradle }} --version
+
+# Run the backend locally with the requested Spring profile. Default: `dev`.
+run profile='dev':
+    {{ gradle }} bootRun --args="--spring.profiles.active={{ profile }}"
+
+# Build the backend jar and run the standard Gradle build lifecycle.
+build:
+    {{ gradle }} build --no-daemon --parallel --build-cache
+
+# Build the backend jar and export build/openapi/grimmory-openapi.json.
+openapi-export:
+    {{ gradle }} buildOpenApiArtifacts --no-daemon --parallel --build-cache
+
+# Run the backend unit tests.
+test:
+    {{ gradle }} test --no-daemon --parallel --build-cache
+
+# Run the backend database tests, for example `just api test-database mariadb 11.4`.
+test-database database='mariadb' version='':
+    TEST_DATABASE={{ quote(database) }} TEST_DATABASE_VERSION={{ quote(version) }} {{ gradle }} databaseTest --no-daemon --parallel --build-cache
+
+# Run a single backend unit test class, for example `just api test-class org.booklore.service.BookServiceTest`.
+test-class test_class:
+    {{ gradle }} test --tests "{{ test_class }}" --no-daemon --parallel --build-cache
+
+# Run a single backend database test class, for example `just api test-database-class org.booklore.service.HibernateRegressionTest`.
+test-database-class test_class database='mariadb' version='':
+    TEST_DATABASE={{ quote(database) }} TEST_DATABASE_VERSION={{ quote(version) }} {{ gradle }} databaseTest --tests "{{ test_class }}" --no-daemon --parallel --build-cache
+
+# Run tests and generate combined JaCoCo coverage output.
+coverage:
+    {{ gradle }} jacocoFullReport --no-daemon --parallel --build-cache
+
+# Run the Gradle `check` lifecycle used for local backend verification.
+check:
+    {{ gradle }} check --no-daemon --parallel --build-cache
+
+# Remove backend build outputs.
+clean:
+    {{ gradle }} clean --no-daemon
+
+# List the available backend Gradle tasks.
+tasks:
+    {{ gradle }} tasks --all --no-daemon

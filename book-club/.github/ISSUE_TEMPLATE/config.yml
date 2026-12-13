@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/opisaac9001/Enve-Book-Club/discussions
+    about: Discuss an idea before opening a feature request.
+  - name: Setup help
+    url: https://github.com/opisaac9001/Enve-Support/issues
+    about: Get help with installation, accounts, or server setup.
+  - name: Enve Discord
+    url: https://discord.gg/Hw4nmXRehb
+    about: Talk with the Enve community.

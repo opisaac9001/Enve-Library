@@ -1,0 +1,76 @@
+name: Enve Library verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Fresh install and restart
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the documented stack
+        run: |
+          ./enve/setup
+          ./enve/start
+      - name: Check the web app, discovery and private routes
+        run: |
+          check_library() {
+            curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/v1/enve |
+              jq -e '.product == "Enve Library" and .apiVersion == 1 and (.features | index("native-sessions") != null)'
+            curl -fsS http://127.0.0.1:3000/ | grep -i 'Enve Library' > /dev/null
+            test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/v1/enve/hearth)" = 401
+          }
+          check_library
+          docker compose restart library
+          docker compose up -d --wait --wait-timeout 240
+          check_library
+      - name: Back up data and restore to a separate database
+        run: |
+          set -eo pipefail
+          docker compose stop library
+          docker compose exec -T postgres pg_dump -U library -d library -Fc > "$RUNNER_TEMP/library.dump"
+          docker compose run --rm --no-deps -T --entrypoint tar library -C /data -czf - . | tar -tzf - >/dev/null
+          docker compose exec -T postgres createdb -U library recovered
+          docker compose exec -T postgres pg_restore -U library -d recovered --exit-on-error < "$RUNNER_TEMP/library.dump"
+          docker compose exec -T postgres psql -U library -d recovered -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM books'
+          docker compose start library
+      - name: Remove test containers and volumes
+        if: always()
+        run: if [ -f .env ]; then docker compose down -v; fi
+
+  migrations:
+    name: Import and reader compatibility
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          [
+            book-merge,
+            migration-booklore,
+            migration-audiobookshelf,
+            migration-calibre-web-automated,
+            enve-hearth,
+            reading-progress-reset,
+            library-clubs,
+            book-consolidation-audio,
+            book-consolidation-clubs,
+            audiobook-stream,
+            overlap-repro,
+          ]
+    permissions:
+      contents: read
+      checks: write
+    uses: ./.github/workflows/e2e-runner.yml
+    with:
+      suite-id: ${{ matrix.suite }}
+      check-name: Enve Library - ${{ matrix.suite }}
+      artifact-name: enve-${{ matrix.suite }}
+      job-timeout-minutes: 70
+      verify-storage: ${{ matrix.suite == 'book-merge' }}

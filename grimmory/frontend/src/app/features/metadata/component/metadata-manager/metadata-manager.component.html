@@ -1,0 +1,371 @@
+<ng-container *transloco="let t; prefix: 'metadata.manager'">
+<div class="main-container">
+  <div class="settings-header">
+    <h2 class="settings-title">
+      <i class="pi pi-sitemap"></i>
+      {{ t('title') }}
+      <app-external-doc-link docType="metadataManager" />
+    </h2>
+    <p class="settings-description">
+      {{ t('description') }}
+      <i
+        class="pi pi-exclamation-triangle info-icon"
+        [pTooltip]="t('writeToFileWarning')"
+        tooltipPosition="right"
+        [escape]="false"></i>
+    </p>
+  </div>
+
+  <div class="settings-content">
+    <p-tabs [value]="activeTab()" (valueChange)="selectTab($event)">
+      <p-tablist>
+        @for (tab of tabConfigs; track tab.type) {
+          <p-tab [value]="tab.type">
+            <i class="pi {{ tab.icon }}"></i> {{ t(tab.labelPluralKey) }}
+          </p-tab>
+        }
+      </p-tablist>
+      <p-tabpanels>
+        @for (tab of tabConfigs; track tab.type) {
+          <p-tabpanel [value]="tab.type">
+            @if (tab.type === activeTab()) {
+              <div class="section-header">
+                <p-iconfield class="search-input">
+                  <p-inputicon class="pi pi-search"/>
+                  <input
+                    pInputText
+                    type="text"
+                    [(ngModel)]="searchInput"
+                    [placeholder]="t(tab.placeholderKey)"
+                    [attr.aria-label]="t(tab.placeholderKey)"/>
+                </p-iconfield>
+                <div class="actions">
+                  <p-button
+                    [label]="t('clearSelection')"
+                    icon="pi pi-times"
+                    [disabled]="!hasSelection()"
+                    (onClick)="clearSelection()"
+                    severity="secondary"
+                    size="small"
+                    outlined />
+                  <p-button
+                    [label]="t('deleteSelected')"
+                    icon="pi pi-trash"
+                    [disabled]="!hasSelection()"
+                    (onClick)="openDeleteDialog(tab.type)"
+                    severity="danger"
+                    size="small"
+                    outlined />
+                  <p-button
+                    [label]="t('mergeSplitSelected')"
+                    icon="pi pi-sitemap"
+                    [disabled]="!canMerge()"
+                    (onClick)="openMergeDialog(tab.type)"
+                    severity="success"
+                    size="small"
+                    outlined />
+                </div>
+              </div>
+
+              <div class="table-card">
+                <p-table
+                  [value]="rows()"
+                  [loading]="mergingInProgress() || deletingInProgress() || rowsQuery.isFetching()"
+                  [scrollable]="true"
+                  scrollHeight="flex">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th scope="col" style="width: 2.625rem">
+                        <div class="header-content">
+                          <p-checkbox
+                            [binary]="true"
+                            [disabled]="rows().length === 0"
+                            [ngModel]="allSelected()"
+                            (ngModelChange)="setAllSelected($event)" />
+                        </div>
+                      </th>
+                      <th scope="col">
+                        <div class="header-content">
+                          <i class="pi {{ tab.icon }}"></i>
+                          <span>{{ t(tab.labelKey) }}</span>
+                        </div>
+                      </th>
+                      <th scope="col">
+                        <div class="header-content">
+                          <i class="pi pi-book"></i>
+                          <span>{{ t('booksColumn') }}</span>
+                        </div>
+                      </th>
+                      <th scope="col" class="actions-header">
+                        <div class="header-content">
+                          <i class="pi pi-cog"></i>
+                          <span>{{ t('actionsColumn') }}</span>
+                        </div>
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-item>
+                    <tr>
+                      <td>
+                        <p-checkbox
+                          [binary]="true"
+                          [ngModel]="isSelected(item)"
+                          (ngModelChange)="setRowSelected(item, $event)" />
+                      </td>
+                      <td>
+                        <span
+                          class="clickable-cell"
+                          role="button"
+                          tabindex="0"
+                          (click)="onMetadataClick(tab.type, item.value)"
+                          (keydown.enter)="onMetadataClick(tab.type, item.value)">
+                          {{ item.value }}
+                        </span>
+                      </td>
+                      <td>{{ item.count }}</td>
+                      <td class="actions-cell">
+                        <p-button
+                          icon="pi pi-filter"
+                          severity="info"
+                          size="small"
+                          [outlined]="true"
+                          [rounded]="true"
+                          [pTooltip]="t('selectSimilarTooltip')"
+                          (onClick)="selectSimilar(item.value)" />
+                        <p-button
+                          icon="pi pi-pencil"
+                          severity="secondary"
+                          size="small"
+                          [outlined]="true"
+                          [rounded]="true"
+                          [pTooltip]="t('renameSplitTooltip')"
+                          (onClick)="openRenameDialog(tab.type, item)" />
+                        <p-button
+                          icon="pi pi-trash"
+                          severity="danger"
+                          size="small"
+                          [outlined]="true"
+                          [rounded]="true"
+                          [pTooltip]="t('deleteTooltip')"
+                          (onClick)="openDeleteDialog(tab.type, item)" />
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <div class="table-footer">
+                  <p-button
+                    [ariaLabel]="t('previousPage')"
+                    icon="pi pi-angle-left"
+                    [disabled]="page() === 0"
+                    (onClick)="page.set(page() - 1)"
+                    severity="secondary"
+                    rounded
+                    text />
+                  <span>{{ page() + 1 }}</span>
+                  <p-button
+                    [ariaLabel]="'common.next' | transloco"
+                    icon="pi pi-angle-right"
+                    [disabled]="!hasNextPage()"
+                    (onClick)="page.set(page() + 1)"
+                    severity="secondary"
+                    rounded
+                    text />
+                </div>
+              </div>
+            }
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+
+  <p-dialog
+    [header]="t('mergeSplitDialogTitle', { type: getTypeLabel(currentMergeType, true) })"
+    [(visible)]="showMergeDialog"
+    [modal]="true"
+    class="user-dialog"
+    [style]="{width: '43.75rem'}">
+    <div class="dialog-form">
+      @if (selection().kind === 'values') {
+        <p>{{ t('mergeSplitDescription', { count: selectedItems().length, type: getTypeLabel(currentMergeType, true) }) }}</p>
+        <ul class="selected-items">
+          @for (item of selectedItems(); track item.value) {
+            <li>
+              &#8226; {{ item.value }} <span class="count">{{ t('booksCount', { count: item.count }) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{ t('mergeSplitAllDescription', { selection: selectionLabel() }) }}</p>
+      }
+
+      <div class="form-field">
+        <label for="mergeTarget">{{ isSingleValueField(currentMergeType) ? t('targetValueLabel') : t('targetValuesLabel') }}</label>
+        <input
+          id="mergeTarget"
+          type="text"
+          pInputText
+          [(ngModel)]="mergeTarget"
+          class="full-width-input"
+          [placeholder]="isSingleValueField(currentMergeType) ? t('singleValuePlaceholder') : t('multiValuePlaceholder')"/>
+        @if (isSingleValueField(currentMergeType)) {
+          <small class="help-text" [innerHTML]="t('singleMergeHowItWorks', { type: getTypeLabel(currentMergeType, true), singular: getTypeLabel(currentMergeType, false) })"></small>
+        } @else {
+          <small class="help-text" [innerHTML]="t('multiMergeHowItWorks', { type: getTypeLabel(currentMergeType, true) })"></small>
+        }
+      </div>
+      @if (mergingInProgress()) {
+        <div class="processing-note">
+          <i class="pi pi-info-circle"></i>
+          <span>{{ t('processingNote') }}</span>
+        </div>
+      }
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="dialog-actions">
+        <p-button
+          [label]="'common.cancel' | transloco"
+          icon="pi pi-times"
+          (onClick)="showMergeDialog.set(false)"
+          [disabled]="mergingInProgress()"
+          severity="secondary"
+          outlined />
+        <p-button
+          [label]="mergingInProgress() ? t('processing') : ('common.confirm' | transloco)"
+          [icon]="mergingInProgress() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          [loading]="mergingInProgress()"
+          [disabled]="mergingInProgress()"
+          (onClick)="confirmMerge()"
+          severity="success" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    [header]="t('renameSplitDialogTitle', { type: getTypeLabel(currentMergeType, true) })"
+    [(visible)]="showRenameDialog"
+    [modal]="true"
+    class="user-dialog"
+    [style]="{width: '35rem'}">
+    <div class="dialog-form">
+      <p>{{ t('renameSplitDescription') }}</p>
+      <div class="current-value">
+        <strong>{{ currentRenameItem?.value }}</strong>
+        <span class="count">{{ t('booksCount', { count: currentRenameItem?.count }) }}</span>
+      </div>
+
+      <div class="form-field">
+        <label for="renameTarget">{{ t('newNamesLabel') }}</label>
+        <input
+          id="renameTarget"
+          type="text"
+          pInputText
+          [(ngModel)]="renameTarget"
+          class="full-width-input"
+          [placeholder]="isSingleValueField(currentMergeType) ? t('singleRenamePlaceholder') : t('multiRenamePlaceholder')"
+          (keyup.enter)="confirmRename()"/>
+        @if (isSingleValueField(currentMergeType)) {
+          <small class="help-text" [innerHTML]="t('singleRenameHowItWorks', { singular: getTypeLabel(currentMergeType, false) })"></small>
+        } @else {
+          <small class="help-text" [innerHTML]="t('multiRenameHowItWorks', { singular: getTypeLabel(currentMergeType, false), type: getTypeLabel(currentMergeType, true) })"></small>
+        }
+      </div>
+      @if (mergingInProgress()) {
+        <div class="processing-note">
+          <i class="pi pi-info-circle"></i>
+          <span>{{ t('renameProcessingNote') }}</span>
+        </div>
+      }
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="dialog-actions">
+        <p-button
+          [label]="'common.cancel' | transloco"
+          icon="pi pi-times"
+          (onClick)="showRenameDialog.set(false)"
+          [disabled]="mergingInProgress()"
+          severity="secondary"
+          outlined />
+        <p-button
+          [label]="mergingInProgress() ? t('processing') : ('common.confirm' | transloco)"
+          [icon]="mergingInProgress() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+          [loading]="mergingInProgress()"
+          [disabled]="mergingInProgress()"
+          (onClick)="confirmRename()"
+          severity="success" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    [header]="t('deleteDialogTitle', { type: getTypeLabel(currentMergeType, true) })"
+    [(visible)]="showDeleteDialog"
+    [modal]="true"
+    class="user-dialog"
+    [style]="{width: '35rem'}">
+    <div class="dialog-form">
+      <div class="warning-message">
+        <i class="pi pi-exclamation-triangle"></i>
+        @if (currentDeleteItem || selection().kind === 'values') {
+          <p>{{ t('deleteWarning', { count: currentDeleteItem ? 1 : selectedItems().length, type: getTypeLabel(currentMergeType, true) }) }}</p>
+        } @else {
+          <p>{{ t('deleteAllWarning', { selection: selectionLabel() }) }}</p>
+        }
+      </div>
+
+      @if (currentDeleteItem) {
+        <div class="current-value">
+          <strong>{{ currentDeleteItem.value }}</strong>
+          <span class="count">{{ t('booksCount', { count: currentDeleteItem.count }) }}</span>
+        </div>
+      } @else if (selection().kind === 'values') {
+        <ul class="selected-items">
+          @for (item of selectedItems(); track item.value) {
+            <li>
+              &#8226; {{ item.value }} <span class="count">{{ t('booksCount', { count: item.count }) }}</span>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="delete-info">
+        <p><strong>{{ t('whatWillHappen') }}</strong></p>
+        <ul>
+          <li>{{ t('deleteItemRemoved', { singular: getTypeLabel(currentMergeType, false) }) }}</li>
+          <li>{{ t('deleteCannotUndo') }}</li>
+          @if (currentDeleteItem || affectedBooks() !== null) {
+            <li>{{ t('totalBooksAffected') }} <strong>{{ currentDeleteItem ? currentDeleteItem.count : affectedBooks() }}</strong></li>
+          }
+        </ul>
+      </div>
+      @if (deletingInProgress()) {
+        <div class="processing-note">
+          <i class="pi pi-info-circle"></i>
+          <span>{{ t('renameProcessingNote') }}</span>
+        </div>
+      }
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="dialog-actions">
+        <p-button
+          [label]="'common.cancel' | transloco"
+          icon="pi pi-times"
+          (onClick)="showDeleteDialog.set(false)"
+          [disabled]="deletingInProgress()"
+          severity="secondary"
+          outlined />
+        <p-button
+          [label]="deletingInProgress() ? t('deleting') : ('common.delete' | transloco)"
+          [icon]="deletingInProgress() ? 'pi pi-spin pi-spinner' : 'pi pi-trash'"
+          [loading]="deletingInProgress()"
+          [disabled]="deletingInProgress()"
+          (onClick)="confirmDelete()"
+          severity="danger" />
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>
+</ng-container>

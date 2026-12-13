@@ -1,0 +1,85 @@
+@use "sass:meta";
+@import "./assets/styles/tailwind.css";
+@import "@openng/icons/openng-icons.css";
+@import "@angular/cdk/overlay-prebuilt.css";
+
+@layer base {
+  @include meta.load-css("assets/styles/base");
+}
+
+@include meta.load-css("assets/styles/buttons");
+@include meta.load-css("assets/styles/text-fields");
+@include meta.load-css("assets/styles/control-groups");
+@include meta.load-css("assets/styles/page");
+@include meta.load-css("assets/styles/layout");
+@include meta.load-css("assets/styles/overlays");
+@include meta.load-css("assets/styles/utilities");
+@include meta.load-css("assets/styles/connected-group");
+@include meta.load-css("assets/styles/compat");
+
+html[data-app-theme="grimmory"] {
+  --color-app: #efd199;
+  --color-page: #f6deaa;
+  --color-card: #fbebc8;
+  --color-text: #1c1513;
+  --color-text-strong: var(--color-text);
+  --color-text-secondary: #5a4535;
+  --color-text-muted: #6a5240;
+  --color-primary: #994300;
+  --color-primary-text: var(--color-primary);
+  --color-primary-contrast: #fff;
+  --color-border: color-mix(in srgb, var(--color-text) 15%, transparent);
+  --color-logo-start: #f6deaa;
+  --color-logo-end: #f5921a;
+
+  &.dark {
+    --color-app: #1c1513;
+    --color-page: #2d2322;
+    --color-card: #3a2b26;
+    --color-text: #f6deaa;
+    --color-text-secondary: #d4be98;
+    --color-text-muted: #b09878;
+    --color-primary: #f5921a;
+    --color-primary-contrast: #1c1513;
+  }
+
+  &[data-oled-dark-mode] {
+    --color-app: black;
+    --color-page: black;
+    --color-card: #0c0c0d;
+    --color-text: #f0e9dc;
+    --color-text-secondary: #a99f92;
+  }
+
+  app-book-row {
+    display: block;
+    border-bottom: 5px solid #794b31;
+    box-shadow: 0 3px 0 #1c1513, 0 8px 12px -8px #1c1513;
+    margin-bottom: 1.75rem;
+    padding-bottom: .75rem;
+  }
+
+  .sidebar-action-link {
+    border-radius: 2rem;
+  }
+
+  .login-container, .setup-container {
+    background: radial-gradient(ellipse at 25% 0%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 60%), var(--color-page);
+  }
+}
+
+.enve-imprint {
+  color: var(--color-primary-text);
+  font: 600 .6875rem/1.5 var(--font-ui);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+html body :is(app-page-header h1, .login-title, .setup-title, app-book-row h2, .mobile-topbar-brand-text) {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  letter-spacing: -.02em;
+}
+
+html body app-page-header h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}

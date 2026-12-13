@@ -1,0 +1,48 @@
+<div class="series-card" role="button" tabindex="0" (click)="onCardClick($event)" (keydown.enter)="onCardClick($event)">
+  <div class="stacked-covers" [class]="'covers-' + series.coverBooks.length">
+    @for (book of series.coverBooks; track book.id; let i = $index) {
+      <app-cover
+        class="cover-img"
+        aria-hidden="true"
+        [class]="'cover-' + i"
+        [src]="getCoverUrl(i)"
+        [title]="book.metadata?.title"
+        [authors]="book.metadata?.authors ?? []"
+        size="sm"
+        loading="lazy" />
+    }
+  </div>
+
+  <div class="card-body">
+    <h4 class="series-name" [pTooltip]="series.seriesName" tooltipPosition="bottom">
+      {{ series.seriesName }}
+    </h4>
+
+    <p class="series-authors" [pTooltip]="series.authors.join(', ')" tooltipPosition="bottom">
+      {{ authorsDisplay }}
+    </p>
+
+    <div class="progress-section">
+      <p-progressBar
+        [value]="progressPercent"
+        [showValue]="false"
+        class="series-progress-bar"
+        [class]="progressPercent === 100 ? 'progress-complete' : 'progress-incomplete'" />
+      <span class="progress-label">{{ series.readCount }}/{{ series.bookCount }}</span>
+    </div>
+
+    @if (series.nextUnread) {
+      <div class="card-actions">
+        <p-button
+          size="small"
+          icon="pi pi-book"
+          [label]="'seriesBrowser.readNext' | transloco"
+          [pTooltip]="series.nextUnread.metadata?.title || ''"
+          tooltipPosition="bottom"
+          severity="info"
+          [text]="true"
+          (click)="readNext($event)" />
+      </div>
+    }
+  </div>
+</div>

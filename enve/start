@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export SOURCE_REVISION="$(git rev-parse HEAD)"
+if [ -n "$(git status --porcelain)" ]; then
+  echo 'Commit local changes and publish the matching source before building a network release.' >&2
+  exit 1
+fi
+docker compose -f compose.yaml build library
+docker compose -f compose.yaml up -d --wait --wait-timeout 240

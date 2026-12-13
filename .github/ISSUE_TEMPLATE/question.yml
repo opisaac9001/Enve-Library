@@ -1,0 +1,61 @@
+name: Question / Help
+description: Ask about setup, configuration, troubleshooting, or using Enve Library
+title: "[Help] "
+labels: ["support", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are welcome, even if you are unsure whether something is a bug.
+        You do not need approval or assignment to ask for help.
+
+        Check the [documentation](https://github.com/opisaac9001/Enve-Library#quick-start) and
+        [existing help requests](https://github.com/opisaac9001/Enve-Library/issues?q=is%3Aissue%20label%3Asupport)
+        for an answer first. If you still need help, ask here.
+
+        Do not include passwords, tokens, private book content, or other sensitive information in
+        logs or screenshots. Report security vulnerabilities privately using the
+        [security policy](https://github.com/opisaac9001/Enve-Library/blob/main/.github/SECURITY.md).
+
+        Read-only SMB/CIFS and NFS libraries are supported when configured according to the
+        [storage guide](https://github.com/opisaac9001/Enve-Library/blob/main/docs/STORAGE.md).
+        For storage-related problems on an unsupported configuration, reproduce the problem on
+        supported local storage before asking for troubleshooting help.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need help with?
+      description: Describe what you want to achieve and where you are stuck.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried? (optional)
+      description: Share any documentation, settings, or troubleshooting steps you have tried.
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Your setup (optional)
+      description: Include the details relevant to your question.
+      placeholder: |
+        - Enve Library version/image tag:
+        - Deployment: Docker / manual
+        - OS:
+        - Client: web browser / iOS / Kobo / KOReader / other
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (optional)
+      description: Include only relevant excerpts and remove sensitive information before posting.
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Remove sensitive information before attaching screenshots.

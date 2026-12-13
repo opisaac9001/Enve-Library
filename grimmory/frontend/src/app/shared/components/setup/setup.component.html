@@ -1,0 +1,165 @@
+<ng-container *transloco="let t; prefix: 'shared.setup'">
+<div class="setup-container">
+  <div class="setup-card-wrapper">
+    <div class="setup-card-border">
+      <div class="setup-card">
+        <div class="setup-header">
+          <div class="logo-wrapper">
+            <img class="logo-icon" src="assets/favicon.svg" alt="">
+          </div>
+          <a [href]="sourceUrl" class="enve-imprint">Enve Library</a>
+          <h1 class="setup-title">{{ t('title') }}</h1>
+          <p class="setup-subtitle">{{ t('subtitle') }}</p>
+        </div>
+
+        <form class="setup-form" [formGroup]="setupForm" (ngSubmit)="onSubmit()">
+          <div class="form-field">
+            <label for="username" class="form-label">
+              <i class="pi pi-user"></i>
+              <span>{{ t('usernameLabel') }}</span>
+            </label>
+            <input
+              pInputText
+              id="username"
+              name="username"
+              required
+              formControlName="username"
+              [placeholder]="t('usernamePlaceholder')"
+              class="form-input"
+              autocomplete="username"
+            />
+            @if (setupForm.get('username')?.invalid && setupForm.get('username')?.touched) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.usernameRequired') }}
+              </small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="name" class="form-label">
+              <i class="pi pi-id-card"></i>
+              <span>{{ t('fullNameLabel') }}</span>
+            </label>
+            <input
+              pInputText
+              id="name"
+              name="name"
+              required
+              formControlName="name"
+              [placeholder]="t('fullNamePlaceholder')"
+              class="form-input"
+              autocomplete="name"
+            />
+            @if (setupForm.get('name')?.invalid && setupForm.get('name')?.touched) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.nameRequired') }}
+              </small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="email" class="form-label">
+              <i class="pi pi-envelope"></i>
+              <span>{{ t('emailLabel') }}</span>
+            </label>
+            <input
+              pInputText
+              id="email"
+              name="email"
+              type="email"
+              required
+              formControlName="email"
+              [placeholder]="t('emailPlaceholder')"
+              class="form-input"
+              autocomplete="email"
+            />
+            @if (setupForm.get('email')?.invalid && setupForm.get('email')?.touched) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.emailRequired') }}
+              </small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="password" class="form-label">
+              <i class="pi pi-lock"></i>
+              <span>{{ t('passwordLabel') }}</span>
+            </label>
+            <input
+              pInputText
+              id="password"
+              name="password"
+              type="password"
+              required
+              formControlName="password"
+              [placeholder]="t('passwordPlaceholder')"
+              class="form-input"
+              autocomplete="new-password"
+            />
+            @if (setupForm.get('password')?.invalid && setupForm.get('password')?.touched) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.passwordMinLength') }}
+              </small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="confirmPassword" class="form-label">
+              <i class="pi pi-lock"></i>
+              <span>{{ t('confirmPasswordLabel') }}</span>
+            </label>
+            <input
+              pInputText
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              required
+              formControlName="confirmPassword"
+              [placeholder]="t('confirmPasswordPlaceholder')"
+              class="form-input"
+              autocomplete="new-password"
+            />
+            @if (setupForm.get('confirmPassword')?.invalid && setupForm.get('confirmPassword')?.touched) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.confirmPasswordRequired') }}
+              </small>
+            }
+            @if (setupForm.get('confirmPassword')?.touched && setupForm.hasError('passwordMismatch')) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ t('validation.passwordsMismatch') }}
+              </small>
+            }
+          </div>
+
+          <p-button
+            fluid
+            type="submit"
+            [label]="loading() ? t('creatingAccountBtn') : t('createAccountBtn')"
+            [icon]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-user-plus'"
+            [disabled]="loading() || setupForm.invalid"
+            class="setup-button"
+          />
+
+          @if (error) {
+            <div class="message-container error-message">
+              <p-message severity="error">{{ error }}</p-message>
+            </div>
+          }
+
+          @if (success) {
+            <div class="message-container success-message">
+              <p-message severity="success">{{ t('successMessage') }}</p-message>
+            </div>
+          }
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</ng-container>

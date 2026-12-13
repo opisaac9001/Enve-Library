@@ -1,0 +1,86 @@
+@use '../../../../shared/styles/settings-shared' as settings;
+
+.settings-card {
+  @include settings.settings-card;
+}
+
+.section-header {
+  @include settings.settings-section-header;
+}
+
+.section-title {
+  @include settings.settings-section-title;
+}
+
+.section-description {
+  @include settings.settings-section-description;
+}
+
+.section-body {
+  @include settings.settings-section-body;
+}
+
+.setting-item {
+  @include settings.settings-item;
+}
+
+.setting-header {
+  @include settings.settings-item-header;
+}
+
+.setting-header-standalone {
+  @include settings.settings-item-header-standalone;
+}
+
+.setting-label {
+  @include settings.settings-label;
+}
+
+.setting-description {
+  @include settings.settings-item-description;
+}
+
+.setting-options {
+  @include settings.settings-options;
+}
+
+.select-group {
+  @include settings.settings-select-group;
+}
+
+.overrides-table {
+  @include settings.settings-table;
+}
+
+.setting-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.4375rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.multi-sort-editor {
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.multi-sort-label {
+  display: block;
+  font-weight: 500;
+  font-size: var(--app-text-sm);
+  margin-bottom: 0.4375rem;
+  color: var(--text-color);
+}
+
+.card-detail-editor {
+  max-width: 24rem;
+  margin-top: 0.875rem;
+}
+
+.format-overlay-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.6563rem;
+  margin-top: 0.875rem;
+}

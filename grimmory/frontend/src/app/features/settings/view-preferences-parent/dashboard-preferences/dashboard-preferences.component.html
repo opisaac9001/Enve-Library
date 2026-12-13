@@ -1,0 +1,129 @@
+<ng-container *transloco="let t; prefix: 'settingsView.dashboardScrollers'">
+  <div class="settings-card">
+    <div class="section-header">
+      <h3 class="section-title">
+        <i class="pi pi-sliders-h"></i>
+        {{ t('sectionTitle') }}
+      </h3>
+      <p class="section-description">
+        {{ t('sectionDesc') }}
+      </p>
+    </div>
+
+    <div class="section-body">
+      <div class="scrollers-container">
+        @for (scroller of config.scrollers; track scroller.id; let i = $index) {
+          <div class="scroller-item">
+            <div class="scroller-content">
+              <div class="scroller-controls-left">
+                <p-checkbox [(ngModel)]="scroller.enabled" [binary]="true" />
+              </div>
+
+              <div class="scroller-fields">
+                <div class="scroller-field" [class.expanded]="!entityFieldOf(scroller.type)">
+                  <label [for]="'dashboard-scroller-type-' + scroller.id">{{ t('type') }}</label>
+                  <p-select
+                    fluid
+                    [inputId]="'dashboard-scroller-type-' + scroller.id"
+                    [options]="availableScrollerTypes()"
+                    [(ngModel)]="scroller.type"
+                    (onChange)="onScrollerTypeChange(scroller)"
+                    [placeholder]="t('selectType')"
+                    appendTo="body" />
+                </div>
+
+                @if (entityFieldOf(scroller.type); as field) {
+                  @let entity = entityFields()[field];
+                  <div class="scroller-field">
+                    <label [for]="'dashboard-scroller-entity-' + scroller.id">{{ t(entity.labelKey) }}</label>
+                    <p-select
+                      fluid
+                      [inputId]="'dashboard-scroller-entity-' + scroller.id"
+                      [options]="entity.options"
+                      [(ngModel)]="scroller[field]"
+                      [placeholder]="t(entity.placeholderKey)"
+                      appendTo="body" />
+                  </div>
+
+                  <div class="scroller-field">
+                    <label [for]="'dashboard-scroller-sort-field-' + scroller.id">{{ t('sortField') }}</label>
+                    <p-select
+                      fluid
+                      [inputId]="'dashboard-scroller-sort-field-' + scroller.id"
+                      [options]="sortFieldOptions()"
+                      [(ngModel)]="scroller.sortField"
+                      [placeholder]="t('selectField')"
+                      appendTo="body" />
+                  </div>
+
+                  <div class="scroller-field">
+                    <label [for]="'dashboard-scroller-sort-direction-' + scroller.id">{{ t('direction') }}</label>
+                    <p-select
+                      fluid
+                      [inputId]="'dashboard-scroller-sort-direction-' + scroller.id"
+                      [options]="sortDirectionOptions()"
+                      [(ngModel)]="scroller.sortDirection"
+                      [placeholder]="t('selectDirection')"
+                      appendTo="body" />
+                  </div>
+                }
+              </div>
+
+              <div class="scroller-controls-right">
+                <p-button
+                  icon="pi pi-arrow-up"
+                  outlined
+                  rounded
+                  severity="info"
+                  size="small"
+                  [disabled]="i === 0"
+                  (onClick)="moveUp(i)" />
+                <p-button
+                  icon="pi pi-arrow-down"
+                  outlined
+                  rounded
+                  severity="info"
+                  size="small"
+                  [disabled]="i === config.scrollers.length - 1"
+                  (onClick)="moveDown(i)" />
+                <p-button
+                  icon="pi pi-trash"
+                  outlined
+                  rounded
+                  size="small"
+                  severity="danger"
+                  (onClick)="removeScroller(i)"
+                  [disabled]="config.scrollers.length === 1" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="setting-actions">
+        <div class="actions-left">
+          <p-button
+            [label]="t('addScroller')"
+            icon="pi pi-plus"
+            severity="primary"
+            outlined
+            size="small"
+            (onClick)="addScroller()" />
+          <p-button
+            [label]="t('resetToDefault')"
+            icon="pi pi-refresh"
+            severity="secondary"
+            text
+            size="small"
+            (onClick)="resetToDefault()" />
+        </div>
+        <p-button
+          [label]="t('saveSettings')"
+          icon="pi pi-save"
+          outlined
+          severity="success"
+          (onClick)="save()" />
+      </div>
+    </div>
+  </div>
+</ng-container>

@@ -1,0 +1,183 @@
+@use '../../../../shared/styles/panel-shared' as panel;
+
+.bulk-update-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.panel-header {
+  @include panel.panel-header;
+
+  flex-shrink: 0;
+}
+
+.dialog-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.875rem;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+  position: relative;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-surface-950) 60%, transparent);
+}
+
+.warning-text {
+  padding: 0 0.875rem;
+  font-size: var(--app-text-sm);
+  color: var(--color-warning);
+  margin-bottom: 0.4375rem;
+}
+
+.warning-icon {
+  margin-right: 0.2188rem;
+}
+
+.bulk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5313rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+
+  &--wide {
+    width: 100%;
+
+    @media (width >= 768px) {
+      flex-basis: 80%;
+    }
+  }
+
+  &--narrow {
+    @media (width >= 768px) {
+      flex-basis: 20%;
+    }
+  }
+
+  &--half {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4375rem;
+}
+
+.field-label-text {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.info-icon {
+  color: var(--color-info);
+}
+
+.clear-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.2188rem;
+}
+
+.clear-label {
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.datepicker-min-width {
+  @media (width >= 768px) {
+    min-width: 7.875rem;
+  }
+}
+
+.merge-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-top: 0.4375rem;
+}
+
+.cover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3281rem;
+  padding: 0.875rem;
+  background: var(--color-page);
+}
+
+.cover-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: var(--app-text-base);
+  font-weight: 600;
+}
+
+.cover-description {
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+}
+
+.cover-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.4375rem;
+}
+
+.cover-file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: var(--app-text-sm);
+  color: var(--color-text-secondary);
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+.form-submit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.875rem;
+}
+
+::ng-deep .p-inputchips {
+  width: 100%;
+}

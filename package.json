@@ -1,0 +1,92 @@
+{
+  "name": "bookorbit",
+  "description": "Self-hosted library management and reading platform for ebooks, PDFs, audiobooks, and comics",
+  "author": "neonsolstice",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/opisaac9001/Enve-Library",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opisaac9001/Enve-Library"
+  },
+  "bugs": {
+    "url": "https://github.com/opisaac9001/Enve-Library/issues"
+  },
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "setup": "bash ./scripts/bootstrap/local.sh",
+    "dev": "concurrently --names \"types,server,client\" --prefix-colors \"cyan,blue,green\" \"pnpm --filter @bookorbit/types dev\" \"pnpm run dev:server\" \"pnpm run dev:client\"",
+    "dev:client": "cd client && pnpm dev -- --host",
+    "dev:server": "cd server && pnpm start:dev",
+    "verify:fast": "pnpm run lint:check && pnpm run typecheck",
+    "verify": "pnpm run lint:check && pnpm run typecheck && pnpm run test",
+    "verify:strict": "pnpm run format:check && pnpm run lint:check && pnpm run typecheck:full && pnpm run test",
+    "build:client": "pnpm --filter client build",
+    "build:server": "pnpm --filter server build",
+    "typecheck": "pnpm run typecheck:server && pnpm run typecheck:client && pnpm run typecheck:worker",
+    "typecheck:full": "pnpm run typecheck:server && pnpm run typecheck:client && pnpm run typecheck:worker",
+    "typecheck:server": "pnpm --filter server type-check",
+    "typecheck:client": "pnpm --filter client type-check",
+    "typecheck:worker": "pnpm --filter @bookorbit/read-aloud-worker type-check",
+    "lint:check": "pnpm --filter server lint:check && pnpm --filter client lint:check",
+    "lint:fix": "pnpm --filter server lint:fix && pnpm --filter client lint:fix",
+    "format": "pnpm --filter server format && pnpm --filter client format",
+    "format:check": "pnpm --filter server format:check && pnpm --filter client format:check",
+    "test": "pnpm run test:charts && pnpm run test:pr-policy && pnpm run test:worker && pnpm run test:server && pnpm run test:client",
+    "test:charts": "node --test scripts/chart-kit/*.test.mjs scripts/growth/*.test.mjs scripts/crowdin-stats/generate.test.mjs scripts/commit-activity/generate.test.mjs",
+    "test:pr-policy": "node --test scripts/validate-locale-pr.test.mjs scripts/stale-prs/*.test.mjs scripts/koreader/*.test.mjs",
+    "test:worker": "pnpm --filter @bookorbit/read-aloud-worker test",
+    "test:server": "pnpm --filter server test",
+    "test:client": "pnpm --filter client test:unit --run",
+    "e2e:run": "node ./scripts/e2e/run-suite.mjs",
+    "e2e:all": "node ./scripts/e2e/run-suite.mjs all",
+    "e2e:list": "node ./scripts/e2e/run-suite.mjs --list",
+    "coverage": "pnpm run coverage:server && pnpm run coverage:client",
+    "coverage:server": "pnpm --filter server test:cov",
+    "coverage:client": "pnpm --filter client test:cov --run",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "tts:up": "docker compose -f docker-compose.dev.yml --profile tts up -d --wait kokoro",
+    "tts:down": "docker compose -f docker-compose.dev.yml --profile tts stop kokoro",
+    "prod:up": "docker compose up -d --wait",
+    "prod:down": "docker compose down",
+    "db:migrate": "pnpm --filter server db:migrate",
+    "db:reset": "bash ./scripts/db/reset.sh",
+    "db:seed": "bash ./scripts/db/seed-baseline.sh",
+    "e2e:db:prepare": "bash ./scripts/e2e/prepare-db.sh",
+    "e2e:db:migrate": "pnpm --filter server e2e:db:migrate",
+    "koreader:l10n:extract": "bash koreader-plugin/l10n/extract.sh",
+    "koreader:l10n:update": "bash koreader-plugin/l10n/update.sh",
+    "koreader:l10n:check": "luajit koreader-plugin/l10n/check.lua",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/github": "^12.0.11",
+    "@semantic-release/release-notes-generator": "^14.1.1",
+    "concurrently": "^10.1.0",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "semantic-release": "^26.0.2"
+  },
+  "lint-staged": {
+    "*.{md,json,yml,yaml}": [
+      "pnpm exec prettier --write"
+    ],
+    "client/src/**/*.{ts,vue}": [
+      "pnpm --dir client exec eslint --fix --max-warnings 0",
+      "pnpm exec prettier --write"
+    ],
+    "server/{src,test}/**/*.ts": [
+      "pnpm --dir server exec eslint --fix",
+      "pnpm exec prettier --write"
+    ]
+  }
+}

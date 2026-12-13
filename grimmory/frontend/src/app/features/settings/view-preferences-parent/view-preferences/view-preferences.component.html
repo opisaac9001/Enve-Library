@@ -1,0 +1,139 @@
+<ng-container *transloco="let t; prefix: 'settingsView.librarySort'">
+  <div class="settings-card">
+    <div class="section-header">
+      <h3 class="section-title">
+        <i class="pi pi-table"></i>
+        {{ t('sectionTitle') }}
+      </h3>
+      <p class="section-description">
+        {{ t('sectionDesc') }}
+      </p>
+    </div>
+
+    <div class="section-body">
+      <div class="setting-item">
+        <div class="setting-header-standalone">
+          <span class="setting-label">{{ t('defaultPreferences') }}</span>
+        </div>
+        <p class="setting-description">{{ t('defaultPreferencesDesc') }}</p>
+        <div class="setting-options">
+          <div class="select-group">
+            <p-select size="small" [options]="viewModeOptions" [(ngModel)]="selectedView"
+                      optionLabel="label" optionValue="value"
+                      [placeholder]="t('tableViewMode')" appendTo="body" />
+          </div>
+        </div>
+
+        <div class="multi-sort-editor">
+          <span class="multi-sort-label">{{ t('sortOrderLabel') }}</span>
+          <app-browse-multi-sort-editor
+            class="block max-w-96"
+            [terms]="globalSortTerms"
+            [options]="editorSortOptions()"
+            [sortField]="bookSortField"
+            (termsChange)="onGlobalSortTermsChange($event)" />
+        </div>
+        <div class="card-detail-editor">
+          <span class="multi-sort-label">{{ 'book.cardDetail.label' | transloco }}</span>
+          <p-select
+            size="small"
+            [options]="cardDetailOptions()"
+            [(ngModel)]="selectedCardDetail"
+            optionLabel="label"
+            optionValue="value"
+            [ariaLabel]="'book.cardDetail.label' | transloco"
+            appendTo="body" />
+        </div>
+        <div class="format-overlay-editor">
+          <p-toggleswitch [(ngModel)]="overlayBookType" />
+          <span class="setting-label">{{ t('formatOverlay') }}</span>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-header">
+          <p-toggleswitch [(ngModel)]="autoSaveMetadata" />
+          <span class="setting-label">{{ t('autoSave') }}</span>
+        </div>
+        <p class="setting-description">{{ t('autoSaveDesc') }}</p>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-header-standalone">
+          <span class="setting-label">{{ t('overrideManagement') }}</span>
+        </div>
+        <p class="setting-description">{{ t('overrideManagementDesc') }}</p>
+        <div class="setting-options">
+          <p-button [label]="t('addOverride')" outlined size="small" (onClick)="addOverride()" icon="pi pi-plus" [disabled]="availableLibraries.length === 0" />
+        </div>
+      </div>
+
+      @if (overrides.length > 0) {
+        <div class="overrides-table">
+          <p-table [value]="overrides" [tableStyle]="{'width': '100%'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="min-width: 150px; max-width: 220px;">{{ t('tableType') }}</th>
+                <th style="min-width: 220px; max-width: 280px;">{{ t('tableName') }}</th>
+                <th style="min-width: 160px;">{{ t('tableSortConfig') }}</th>
+                <th scope="col" style="min-width: 180px;">{{ 'book.cardDetail.label' | transloco }}</th>
+                <th style="min-width: 125px;">{{ t('tableViewMode') }}</th>
+                <th style="width: 75px; text-align: center;">{{ t('tableActions') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-override let-rowIndex="rowIndex">
+              <tr>
+                <td>
+                  <p-select size="small" [options]="entityTypeOptions" [(ngModel)]="override.entityType"
+                            optionLabel="label" optionValue="value"
+                            [style]="{'width': '100%'}" appendTo="body" />
+                </td>
+                <td>
+                  @if (override.entityType) {
+                    <p-select size="small"
+                              [options]="getAvailableEntities(rowIndex, override.entityType)"
+                              [(ngModel)]="override.library"
+                              optionLabel="label" optionValue="value"
+                              [style]="{'width': '100%'}" appendTo="body" />
+                  }
+                </td>
+                <td>
+                  <p-button
+                    [label]="t('editSort')"
+                    icon="pi pi-sort"
+                    size="small"
+                    [outlined]="true"
+                    (onClick)="editOverrideSort(rowIndex)" />
+                </td>
+                <td>
+                  <p-select
+                    size="small"
+                    [options]="cardDetailOptions()"
+                    [(ngModel)]="override.cardDetail"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ariaLabel]="'book.cardDetail.label' | transloco"
+                    [style]="{'width': '100%'}"
+                    appendTo="body" />
+                </td>
+                <td>
+                  <p-select size="small" [options]="viewModeOptions" [(ngModel)]="override.view"
+                            optionLabel="label" optionValue="value"
+                            [style]="{'width': '100%'}" appendTo="body" />
+                </td>
+                <td style="text-align: center;">
+                  <p-button icon="pi pi-trash" severity="danger" size="small" [outlined]="true"
+                            (onClick)="removeOverride(rowIndex)" [pTooltip]="t('removeOverride')" tooltipPosition="left" />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+
+      <div class="setting-actions">
+        <p-button [label]="t('saveSettings')" icon="pi pi-save" outlined severity="success" (onClick)="saveSettings()" />
+      </div>
+    </div>
+  </div>
+</ng-container>

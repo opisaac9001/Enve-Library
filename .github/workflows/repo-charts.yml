@@ -1,0 +1,186 @@
+name: Repo Charts
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/repo-charts.yml"
+      - "scripts/chart-kit/**"
+      - "scripts/growth/**"
+      - "scripts/crowdin-stats/**"
+      - "scripts/commit-activity/**"
+
+permissions: {}
+
+concurrency:
+  group: repo-charts
+  cancel-in-progress: false
+
+env:
+  CHARTS_BRANCH: generated-charts
+
+jobs:
+  publish:
+    name: Refresh charts
+    if: github.repository == 'bookorbit/bookorbit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit activity chart reads the full history.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Test generators
+        run: node --test scripts/chart-kit/*.test.mjs scripts/growth/*.test.mjs scripts/crowdin-stats/generate.test.mjs scripts/commit-activity/generate.test.mjs
+
+      - name: Restore published charts
+        env:
+          SERIES_PATH: ${{ runner.temp }}/star-history.json
+          PULLS_SERIES_PATH: ${{ runner.temp }}/container-pulls.json
+        run: |
+          restore_series() {
+            for branch in "$CHARTS_BRANCH" star-history; do
+              if git ls-remote --exit-code --heads origin "$branch" >/dev/null &&
+                git fetch --depth 1 origin "+refs/heads/$branch:refs/remotes/origin/$branch" &&
+                git show "origin/$branch:star-history.json" > "$SERIES_PATH" 2>/dev/null; then
+                echo "Restored star history series from $branch"
+                return 0
+              fi
+            done
+
+            echo "No published series found, using the bootstrap snapshot"
+            cp scripts/growth/bootstrap.json "$SERIES_PATH"
+          }
+
+          restore_series
+
+          # The pull history cannot be rebuilt: GitHub keeps no record of past download counts. If it is
+          # published, it must be restored, and a failure to do so stops the run instead of starting over.
+          restore_pulls() {
+            if git rev-parse --verify --quiet "refs/remotes/origin/$CHARTS_BRANCH" >/dev/null &&
+              git cat-file -e "origin/$CHARTS_BRANCH:container-pulls.json" 2>/dev/null; then
+              git show "origin/$CHARTS_BRANCH:container-pulls.json" > "$PULLS_SERIES_PATH"
+              echo "Restored container pull history"
+            else
+              rm -f "$PULLS_SERIES_PATH"
+              echo "No published pull history, starting a new series"
+            fi
+          }
+
+          restore_pulls
+
+      - name: Generate growth chart
+        id: growth
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STAR_HISTORY_TOKEN: ${{ secrets.STAR_HISTORY_TOKEN }}
+          SERIES_PATH: ${{ runner.temp }}/star-history.json
+          PULLS_SERIES_PATH: ${{ runner.temp }}/container-pulls.json
+          SVG_PATH: ${{ runner.temp }}/growth.svg
+        run: |
+          node scripts/growth/generate.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --stars "$SERIES_PATH" \
+            --pulls "$PULLS_SERIES_PATH" \
+            --bootstrap scripts/growth/bootstrap.json \
+            --out "$SVG_PATH"
+
+      - name: Generate translation progress chart
+        id: translation-progress
+        continue-on-error: true
+        env:
+          CROWDIN_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
+          SVG_PATH: ${{ runner.temp }}/translation-progress.svg
+        run: |
+          node scripts/crowdin-stats/generate.mjs --out "$SVG_PATH"
+
+      - name: Generate commit activity chart
+        id: commit-activity
+        continue-on-error: true
+        env:
+          SVG_PATH: ${{ runner.temp }}/commit-activity.svg
+        run: |
+          node scripts/commit-activity/generate.mjs --ref origin/main --out "$SVG_PATH"
+
+      - name: Publish charts
+        env:
+          SERIES_PATH: ${{ runner.temp }}/star-history.json
+          GROWTH_SVG_PATH: ${{ runner.temp }}/growth.svg
+          TRANSLATION_SVG_PATH: ${{ runner.temp }}/translation-progress.svg
+          COMMIT_SVG_PATH: ${{ runner.temp }}/commit-activity.svg
+          PULLS_SERIES_PATH: ${{ runner.temp }}/container-pulls.json
+          GIT_INDEX_FILE: ${{ runner.temp }}/charts.index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          parent=$(git rev-parse --verify "refs/remotes/origin/$CHARTS_BRANCH" 2>/dev/null || true)
+
+          rm -f "$GIT_INDEX_FILE"
+          if [ -n "$parent" ]; then
+            git read-tree "$parent"
+          fi
+
+          stage_chart() {
+            if [ ! -s "$2" ]; then
+              echo "Skipping $1, keeping the published copy"
+              return 0
+            fi
+            blob=$(git hash-object -w "$2")
+            git update-index --add --cacheinfo "100644,$blob,$1"
+          }
+
+          stage_chart growth.svg "$GROWTH_SVG_PATH"
+          stage_chart star-history.json "$SERIES_PATH"
+          stage_chart translation-progress.svg "$TRANSLATION_SVG_PATH"
+          stage_chart commit-activity.svg "$COMMIT_SVG_PATH"
+          stage_chart container-pulls.json "$PULLS_SERIES_PATH"
+
+          # Star history and container pulls became one chart. Dropping the retired files keeps the branch from
+          # serving frozen copies that nothing refreshes any more.
+          git update-index --force-remove star-history.svg container-pulls.svg
+
+          tree=$(git write-tree)
+
+          if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then
+            echo "Charts are unchanged"
+            exit 0
+          fi
+
+          # Parentless on purpose: the branch holds a single commit so daily
+          # refreshes do not accumulate history.
+          commit=$(printf '%s\n' "chore: update repository charts" | \
+            TZ=UTC git commit-tree "$tree")
+
+          if [ -n "$parent" ]; then
+            git push --force-with-lease="refs/heads/$CHARTS_BRANCH:$parent" \
+              origin "$commit:refs/heads/$CHARTS_BRANCH"
+          else
+            git push origin "$commit:refs/heads/$CHARTS_BRANCH"
+          fi
+
+      - name: Fail on generator errors
+        if: steps.growth.outcome == 'failure' || steps.translation-progress.outcome == 'failure' || steps.commit-activity.outcome == 'failure'
+        env:
+          GROWTH_OUTCOME: ${{ steps.growth.outcome }}
+          TRANSLATION_OUTCOME: ${{ steps.translation-progress.outcome }}
+          COMMIT_OUTCOME: ${{ steps.commit-activity.outcome }}
+        run: |
+          echo "growth: $GROWTH_OUTCOME"
+          echo "translation progress: $TRANSLATION_OUTCOME"
+          echo "commit activity: $COMMIT_OUTCOME"
+          exit 1

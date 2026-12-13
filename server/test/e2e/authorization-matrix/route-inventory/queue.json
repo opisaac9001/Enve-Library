@@ -1,0 +1,54 @@
+[
+  {
+    "file": "server/src/modules/queue/queue.controller.ts",
+    "className": "QueueController",
+    "methodName": "list",
+    "httpMethod": "GET",
+    "path": "/enve/queue",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/queue/queue.controller.ts",
+    "className": "QueueController",
+    "methodName": "append",
+    "httpMethod": "PUT",
+    "path": "/enve/queue/:bookId",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/queue/queue.controller.ts",
+    "className": "QueueController",
+    "methodName": "move",
+    "httpMethod": "PUT",
+    "path": "/enve/queue/:bookId/order",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/queue/queue.controller.ts",
+    "className": "QueueController",
+    "methodName": "remove",
+    "httpMethod": "DELETE",
+    "path": "/enve/queue/:bookId",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  }
+]

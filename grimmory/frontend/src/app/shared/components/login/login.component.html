@@ -1,0 +1,105 @@
+<ng-container *transloco="let t; prefix: 'auth.login'">
+  <div class="login-container">
+    <div class="login-card-wrapper">
+      <div class="login-card-border">
+        <div class="login-card">
+          <div class="login-header">
+            <div class="logo-wrapper">
+              <img class="logo-icon" src="assets/favicon.svg" alt="">
+            </div>
+            <a [href]="sourceUrl" class="enve-imprint">Enve Library</a>
+            <h1 class="login-title">{{ t('title') }}</h1>
+            <p class="login-subtitle">{{ t('subtitle') }}</p>
+          </div>
+
+          @if (infoMessage) {
+            <div class="info-message" style="margin-bottom: 0.875rem;">
+              <p-message severity="info">{{ infoMessage }}</p-message>
+            </div>
+          }
+
+          @if (errorMessage) {
+            <div class="error-message" style="margin-bottom: 0.875rem;">
+              <p-message severity="error">{{ errorMessage }}</p-message>
+            </div>
+          }
+
+          @if (showLocalLogin) {
+            <form class="login-form" #loginForm="ngForm" (ngSubmit)="login()">
+              <div class="form-field">
+                <label for="username" class="form-label">
+                  <i class="pi pi-user"></i>
+                  <span>{{ t('usernameLabel') }}</span>
+                </label>
+                <input
+                  fluid
+                  pInputText
+                  id="username"
+                  name="username"
+                  required
+                  [(ngModel)]="username"
+                  [placeholder]="t('usernamePlaceholder')"
+                  autocomplete="username"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="password" class="form-label">
+                  <i class="pi pi-lock"></i>
+                  <span>{{ t('passwordLabel') }}</span>
+                </label>
+                <p-password
+                  id="password"
+                  name="password"
+                  required
+                  [(ngModel)]="password"
+                  [feedback]="false"
+                  [placeholder]="t('passwordPlaceholder')"
+                  [toggleMask]="true"
+                  [fluid]="true"
+                  autocomplete="current-password"
+                />
+              </div>
+
+              <p-button
+                fluid
+                type="submit"
+                [label]="t('signIn')"
+                icon="pi pi-sign-in"
+                [disabled]="!loginForm.valid || !username || !password || isLoginInProgress()"
+                class="login-button" />
+
+              @if (oidcEnabled) {
+                <div class="divider">
+                  <span>{{ t('orContinueWith') }}</span>
+                </div>
+
+                <p-button
+                  fluid
+                  severity="secondary"
+                  [label]="isOidcLoginInProgress ? t('redirectingTo', {provider: oidcName}) : oidcName"
+                  [icon]="isOidcLoginInProgress ? 'pi pi-spin pi-spinner' : 'pi pi-id-card'"
+                  [disabled]="isOidcLoginInProgress"
+                  (click)="loginWithOidc()"
+                  class="oidc-button"/>
+              }
+            </form>
+          } @else {
+            @if (oidcEnabled) {
+              <div class="login-form">
+                <p-button
+                  fluid
+                  severity="secondary"
+                  [label]="isOidcLoginInProgress ? t('redirectingTo', {provider: oidcName}) : oidcName"
+                  [icon]="isOidcLoginInProgress ? 'pi pi-spin pi-spinner' : 'pi pi-id-card'"
+                  [disabled]="isOidcLoginInProgress"
+                  (click)="loginWithOidc()"
+                  class="oidc-button"/>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

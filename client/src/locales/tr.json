@@ -1,0 +1,289 @@
+{
+  "common": {
+    "resetSortAria": "Sıralamayı varsayılana sıfırla",
+    "save": "Kaydet",
+    "cancel": "İptal Et",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "close": "Kapat",
+    "confirm": "Onayla",
+    "loading": "Yükleniyor...",
+    "search": "Ara",
+    "back": "Geri",
+    "openInNewTab": "Yeni sekmede aç",
+    "next": "Sıradaki",
+    "previous": "Önceki",
+    "retry": "Tekrar Dene",
+    "yes": "Evet",
+    "no": "Hayır",
+    "show": "Göster",
+    "hide": "Gizle",
+    "undo": "Geri Al",
+    "pagination": {
+      "label": "Sayfalandırma",
+      "pageOf": "Sayfa {page} / {totalPages}",
+      "previousPage": "Önceki sayfa",
+      "nextPage": "Sonraki sayfa",
+      "goToPage": "{page} sayfasına git"
+    }
+  },
+  "settings": {
+    "privacySharing": {
+      "title": "Gizlilik & Paylaşım",
+      "subtitle": "Yöneticilerin okuma etkinliğinizin tanımlanabilir bir özetini görüp göremeyeceğini kontrol edin.",
+      "levelLegend": "Okuma içgörüleri paylaşım düzeyi",
+      "current": "Mevcut ayar",
+      "levels": {
+        "private": {
+          "title": "Özel",
+          "description": "Sadece sen okuma istatistiklerini görebilirsin."
+        },
+        "summary": {
+          "title": "Özeti paylaş",
+          "description": "Kitap adları, yazarlar, seriler veya seslendirenler olmaksızın toplu alışkanlıkları paylaşın."
+        },
+        "detailed": {
+          "title": "Detaylı analiz paylaş",
+          "description": "Ayrıca son ve en iyi kitapları, yazarları, serileri, türleri ve anlatıcıları paylaşın."
+        }
+      },
+      "fields": {
+        "frequency": "Okuma sıklığı ve aktif günler",
+        "completion": "Başlanan ve tamamlanan toplam kitap sayısı",
+        "formats": "Tür dağılımı",
+        "genres": "Geniş tür dağılımı",
+        "trend": "Genel okuma eğilimi",
+        "books": "Güncel, yeni ve en çok okunan kitaplar",
+        "authors": "En iyi yazarlar",
+        "series": "En iyi seriler",
+        "narrators": "En iyi anlatıcılar"
+      },
+      "confirm": {
+        "shareTitle": "{level} aktif edilsin mi?",
+        "shareDescription": "İzin sahibi olan yöneticiler aşağıdaki bilgileri görebileceklerdir.",
+        "stopTitle": "Okuma analizlerini paylaşmayı bırak?",
+        "stopDescription": "Yönetici erişimi derhal engellenecektir. Mevcut erişim kayıtları geçmişinizde kalmaya devam eder.",
+        "recordedNotice": "Her yönetici profili görüntülemesi kaydedilir ve erişim geçmişinizde görünür."
+      },
+      "preview": {
+        "title": "Paylaşılan profilinizi önizleyin",
+        "description": "Yetkili yöneticilerin erişimine açık olan mevcut bilgileri görüntüleyin.",
+        "action": "Önizlemeyi yükle",
+        "readingTime": "Okuma süresi",
+        "activeDays": "Aktif günler",
+        "started": "Başlanılan kitaplar",
+        "completed": "Bitirilen kitaplar",
+        "topBooks": "En iyi kitaplar"
+      },
+      "history": {
+        "title": "Profil erişim geçmişi",
+        "description": "Paylaşılan okuma profilinizin yakın zamandaki yönetici görüntülemeleri.",
+        "empty": "Hiçbir yönetici paylaşılan okuma profilinizi görüntülemedi.",
+        "paginationLabel": "Profil erişim geçmişi sayfaları"
+      },
+      "durationMinutes": "{count, plural, one {# dakika} other {# dakika}}",
+      "durationHours": "{count, plural, one {# saat} other {# saat}}",
+      "unknownTitle": "İsimsiz kitap",
+      "errors": {
+        "load": "Paylaşım ayarları yüklenemedi.",
+        "save": "Paylaşım ayarları güncellenemedi.",
+        "preview": "Paylaşılan profil önizlemesi yüklenemedi."
+      }
+    },
+    "appearance": {
+      "language": {
+        "title": "Dil",
+        "description": "Arayüzde kullanılacak dili seçin.",
+        "label": "Dil",
+        "loadError": "Seçilen dil yüklenemedi",
+        "saveError": "Dil terchileri kaydedilemedi"
+      },
+      "pageTitle": "Ekran",
+      "pageSubtitle": "Temaları, kapakları, düzeni ve kitaplığınızın görünümünü kontrol edin.",
+      "mobileSummary": "Tema: {theme} • Vurgu: {accent} • Arka plan: {background}",
+      "themeMode": {
+        "light": "Aydınlık",
+        "dark": "Karanlık",
+        "system": "Sistem"
+      },
+      "theme": {
+        "title": "Tema",
+        "style": {
+          "label": "Stil",
+          "hint": "Uygulamanın genel görünümü. Mod, vurgu, köşeler ve arka plan kendi ayarlarını korur.",
+          "bookorbit": {
+            "label": "Enve Library",
+            "description": "Renkli yüzeyler, cam paneller ve tırnaklı başlıklar."
+          },
+          "nostalgia": {
+            "label": "Nostalji",
+            "description": "Nötr zeminler, sistem türü, düz paneller ve üst parlama."
+          }
+        },
+        "colorScheme": {
+          "label": "Renk Şeması",
+          "hint": "Aydınlık veya karanlık arayüz"
+        },
+        "surfacePalette": {
+          "label": "Yüzey",
+          "hint": "Panellerin ve kartların arkasındaki nötr zemin.",
+          "palettes": {
+            "onyx": "Oniks",
+            "carbon": "Karbon",
+            "neutral": "Nötr",
+            "zinc": "Çinko",
+            "iron": "Demir",
+            "steel": "Çelik",
+            "ash": "Kül",
+            "smoke": "Duman",
+            "charcoal": "Kömür",
+            "slate": "Arduvaz",
+            "midnight-blue": "Gece yarısı mavisi",
+            "ocean": "Okyanus",
+            "pine": "Çam",
+            "olive": "Zeytin yeşili",
+            "stone": "Taş",
+            "sepia": "Sepya",
+            "crimson": "Koyu Kırmızı",
+            "plum": "Mürdüm"
+          }
+        },
+        "topGlow": {
+          "label": "Üst ışık",
+          "hint": "Vurgu ışığının sayfaya ne kadar yayıldığıdır. Kapatmak için tamamen sola kaydırın.",
+          "value": "{value}%",
+          "off": "Kapat"
+        },
+        "accents": {
+          "grey": "Gri",
+          "scarlet": "Kırmızı",
+          "vermilion": "Parlak Kırmızı",
+          "rose": "Gül",
+          "copper": "Bakır",
+          "orange": "Turuncu",
+          "chartreuse": "Açık Yeşil",
+          "marigold": "Kadife",
+          "wasabi": "Vasabi",
+          "amber": "Kehribar",
+          "malachite": "Malakit",
+          "yellow": "Sarı",
+          "viridian": "Viridian",
+          "turquoise": "Turkuaz",
+          "lime": "Limon yeşili",
+          "green": "Yeşil",
+          "acid-green": "Asit yeşili",
+          "emerald": "Zümrüt",
+          "teal": "Deniz mavisi",
+          "electric-blue": "Elektrik Mavisi",
+          "cyan": "Camgöbeği",
+          "jade": "Yeşim",
+          "ultramarine": "Ultramarin",
+          "iris": "İris",
+          "purple": "Mor",
+          "blue": "Mavi",
+          "indigo": "Çivit",
+          "violet": "Menekşe",
+          "amethyst": "Ametist",
+          "fuchsia": "Fuşya",
+          "raspberry": "Ahududu",
+          "pink": "Pembe",
+          "white": "Beyaz",
+          "rosewater": "Gül Suyu",
+          "salmon": "Yavru Ağzı",
+          "coral": "Mercan",
+          "sand": "Kum",
+          "peach": "Şeftali",
+          "pear": "Armut",
+          "flax": "Keten",
+          "sprout": "Filiz",
+          "butter": "Tereyağı",
+          "aloe": "Aloe Vera",
+          "lemon": "Limon",
+          "foam": "Köpük",
+          "aqua": "Deniz Mavisi",
+          "celadon": "Seladon",
+          "sage": "Adaçayı",
+          "pistachio": "Antep Fıstığı",
+          "mint": "Nane",
+          "seafoam": "Deniz Köpüğü",
+          "baby-blue": "Bebek Mavisi",
+          "powder": "Pudra",
+          "sea-glass": "Deniz Camı",
+          "bluebell": "Cançiçeği",
+          "cornflower": "Peygamber Çiçeği",
+          "thistle": "Devedikeni",
+          "periwinkle": "Menekşe",
+          "wisteria": "Mor Salkım",
+          "lavender": "Lavanta",
+          "mauve": "Eflatun",
+          "orchid": "Orkide",
+          "rose-quartz": "Pembe Kuvars",
+          "blush": "Kırmızı"
+        },
+        "accentColor": {
+          "label": "Vurgu rengi"
+        },
+        "cornerRadius": {
+          "label": "Köşe yuvarlaklığı",
+          "hint": "Kartların ve arayüz öğelerinin yuvarlaklığı",
+          "options": {
+            "sharp": "Keskin",
+            "default": "Varsayılan",
+            "rounded": "Yuvarlatılmış"
+          }
+        },
+        "surfaceBrightness": {
+          "label": "Yüzey parlaklığı",
+          "hint": "Karanlık mod yüzeylerini aydınlat",
+          "reset": "Sıfırla"
+        },
+        "libraryBackground": {
+          "title": "Kütüphane Arkaplanı",
+          "pattern": {
+            "label": "Arkaplan deseni",
+            "hint": "Kitap ızgarasının arkasında gözüken desen"
+          }
+        },
+        "backgroundGroups": {
+          "fundamental": "Temeller",
+          "structural": "Yapısal",
+          "ambient": "Ambiyans",
+          "refractive": "Kırılma"
+        }
+      },
+      "storage": {
+        "title": "Görünüş tercihlerini kaydetme yeri",
+        "active": "Aktif",
+        "notAvailable": "Mevcut değil",
+        "device": {
+          "title": "Yalnızca bu cihaz"
+        },
+        "account": {
+          "title": "Hesabım"
+        }
+      },
+      "bookCovers": {
+        "title": "Kitap kapağı",
+        "placeholderStyle": {
+          "options": {
+            "bauhaus": "Bauhaus",
+            "memphis": "Memphis",
+            "poster": "Poster",
+            "vista": "Manzara",
+            "paperback": "Ciltsiz"
+          }
+        },
+        "displayMode": {
+          "blurredFit": {
+            "label": "Bulanık sığdır"
+          }
+        },
+        "spine": {
+          "off": {
+            "label": "Kapalı"
+          }
+        }
+      }
+    }
+  }
+}

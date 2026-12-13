@@ -1,0 +1,196 @@
+<div class="comic-reader-container" tabindex="0"
+  [class.rtl-reading]="readingDirection() === CbxReadingDirection.RTL"
+  [class.fullscreen-mode]="isFullscreen()" [class.slideshow-active]="isSlideshowActive()">
+  @for (color of [topBarColor()]; track color) {
+  <div class="browser-bar top-0" [style.background]="color" aria-hidden="true"></div>
+  }
+  @for (color of [bottomBarColor()]; track color) {
+  <div class="browser-bar bottom-0" [style.background]="color" aria-hidden="true"></div>
+  }
+
+  <app-cbx-header [isCurrentPageBookmarked]="isCurrentPageBookmarked()"
+    [currentPageHasNotes]="currentPageHasNotes()"
+    (hoverChange)="onHeaderHovered($event)" />
+
+  <app-cbx-sidebar />
+
+  @if (showWebtoonSuggestion()) {
+  <div class="webtoon-suggestion-banner" role="region" [attr.aria-label]="'readerCbx.webtoonHint.regionLabel' | transloco">
+    <p class="webtoon-suggestion-text">{{ 'readerCbx.webtoonHint.message' | transloco }}</p>
+    <div class="webtoon-suggestion-actions">
+      <button type="button" class="webtoon-btn primary" (click)="onWebtoonSuggestSwitchToLongStrip()">
+        {{ 'readerCbx.webtoonHint.switch' | transloco }}
+      </button>
+      <button type="button" class="webtoon-btn" (click)="onWebtoonSuggestDismiss()">
+        {{ 'readerCbx.webtoonHint.dismiss' | transloco }}
+      </button>
+      <button type="button" class="webtoon-btn subtle" (click)="onWebtoonSuggestNever()">
+        {{ 'readerCbx.webtoonHint.never' | transloco }}
+      </button>
+    </div>
+  </div>
+  }
+
+  @if (showQuickSettings()) {
+  <app-cbx-quick-settings />
+  }
+
+  @if (isCurrentPageBookmarked()) {
+  <div class="bookmark-indicator">
+    <svg width="48" height="64" viewBox="0 0 48 64">
+      <polygon points="0,0 48,0 48,64 24,48 0,64" fill="red" />
+    </svg>
+  </div>
+  }
+
+  @if (showNoteDialog()) {
+  <app-cbx-note-dialog [data]="noteDialogData()" (saved)="onNoteSave($event)"
+    (cancelled)="onNoteCancel()" />
+  }
+
+  @if (showShortcutsHelp()) {
+  <app-cbx-shortcuts-help (closed)="onShortcutsHelpClose()" />
+  }
+
+  @if (isSlideshowActive()) {
+  <div class="slideshow-progress" [class.above-footer]="isFooterVisible()"
+    [style.animation-duration.ms]="slideshowInterval()"></div>
+  }
+
+  <div #magnifierLens class="magnifier-lens"></div>
+
+  <div #imageScrollHost class="image-container" [class.magnifier-active]="isMagnifierActive()"
+    [class.two-page-view]="isTwoPageView() && scrollMode() === CbxScrollMode.PAGINATED"
+    [class.infinite-scroll]="scrollMode() === CbxScrollMode.INFINITE"
+    [class.long-strip]="scrollMode() === CbxScrollMode.LONG_STRIP"
+    [class.fit-actual-size]="fitMode() === CbxFitMode.ACTUAL_SIZE" [class.fit-page]="fitMode() === CbxFitMode.FIT_PAGE"
+    [class.fit-width]="fitMode() === CbxFitMode.FIT_WIDTH" [class.fit-height]="fitMode() === CbxFitMode.FIT_HEIGHT"
+    [class.fit-auto]="fitMode() === CbxFitMode.AUTO" [style.background-color]="pageColor()"
+    [class.emulate-book]="emulateBook() && isTwoPageView()"
+    [style.filter]="brightness() < 100 ? 'brightness(' + brightness() + '%)' : null" (scroll)="onScroll($event)">
+    @if (!isLoading()) {
+    @if (pages().length > 0) {
+    @if (scrollMode() === CbxScrollMode.PAGINATED) {
+    <div class="pages-wrapper" role="button" tabindex="0" (click)="onImageClick()" (keydown.enter)="onImageClick()"
+      (dblclick)="onImageDoubleClick($event)">
+      @if (isPageTransitioning() && previousImageUrls().length > 0) {
+      <div class="previous-page-layer" [class.single-page-layer]="isPreviousSinglePageLayer()">
+        @for (url of previousImageUrls(); track url) {
+        <img [src]="url" alt="Previous Page" class="page-image previous-image" draggable="false" />
+        }
+      </div>
+      }
+      <div class="current-page-layer" [class.fade-in]="isPageTransitioning() && imagesLoaded()"
+        [class.single-page-layer]="isSinglePageLayer()">
+        @if (shouldUseCanvasRenderer()) {
+        <app-canvas-renderer [imageUrl]="currentImageUrls()[0]" [splitState]="canvasSplitState()"
+          [splitOption]="pageSplitOption()" />
+        } @else {
+        @for (url of currentImageUrls(); track url; let i = $index) {
+        <img [src]="url" alt="Page Image" class="page-image" draggable="false" (load)="onPageImageLoad($event, currentPage() + i)" />
+        }
+        }
+      </div>
+    </div>
+    @if (isAtLastPage() && nextBookInSeries()) {
+    <div class="end-of-comic-action">
+      <button type="button" class="next-book-action-button" (click)="navigateToNextBook()">
+        <span class="action-icon">📖</span>
+        <span class="action-text">{{ 'readerCbx.reader.continueToNextBook' | transloco }}</span>
+        <span class="book-title">{{ getBookDisplayTitle(nextBookInSeries()) }}</span>
+      </button>
+    </div>
+    }
+    } @else if (scrollMode() === CbxScrollMode.LONG_STRIP) {
+    <div class="long-strip-wrapper" role="button" tabindex="0" (click)="onImageClick()"
+      (keydown.enter)="onImageClick()">
+      <div class="strip-width-constrain" [style.width]="cbxQuickSettingsState().stripMaxWidthPercent + '%'">
+        @for (item of longStripImages(); track item.page) {
+        <img [src]="item.src" alt="Page {{ item.page + 1 }}" class="long-strip-image" [attr.data-page]="item.page"
+          draggable="false" [attr.loading]="item.page === currentPage() ? 'eager' : 'lazy'" decoding="async" (load)="onLongStripImageLoad($event, item.page)" />
+        }
+        @if (nextBookInSeries()) {
+        <div class="cbx-continuation-spacer" aria-hidden="true"></div>
+        <div class="cbx-continuation-hint" [class.is-visible]="continuationHintVisible()" aria-live="polite">
+          {{ 'readerCbx.continuation.scrollForNext' | transloco }}
+        </div>
+        }
+        @if (isAtEndOfLongStrip() && nextBookInSeries()) {
+      <div class="end-of-comic-action">
+        <button type="button" class="next-book-action-button" (click)="navigateToNextBook()">
+          <span class="action-icon">📖</span>
+          <span class="action-text">{{ 'readerCbx.reader.continueToNextBook' | transloco }}</span>
+          <span class="book-title">{{ getBookDisplayTitle(nextBookInSeries()) }}</span>
+        </button>
+      </div>
+        }
+      </div>
+    </div>
+    } @else {
+    <div class="infinite-scroll-wrapper">
+      <div class="strip-width-constrain" [style.width]="cbxQuickSettingsState().stripMaxWidthPercent + '%'">
+        @for (pageIdx of infiniteScrollPages(); track pageIdx) {
+        <img [src]="getPageImageUrl(pageIdx)" alt="Page {{ pageIdx + 1 }}" class="page-image"
+          [attr.data-page]="pageIdx" role="button" tabindex="0" draggable="false"
+          [attr.loading]="pageIdx === currentPage() ? 'eager' : 'lazy'" decoding="async"
+          (click)="onImageClick()" (keydown.enter)="onImageClick()" (dblclick)="onImageDoubleClick($event)"
+          (load)="onPageImageLoad($event, pageIdx)" />
+        }
+        @if (isLoadingMore()) {
+        <div class="loading-more">
+          <p-progressSpinner class="small-spinner" />
+        </div>
+        }
+        @if (nextBookInSeries()) {
+        <div class="cbx-continuation-spacer" aria-hidden="true"></div>
+        <div class="cbx-continuation-hint" [class.is-visible]="continuationHintVisible()" aria-live="polite">
+          {{ 'readerCbx.continuation.scrollForNext' | transloco }}
+        </div>
+        }
+        @if (isAtEndOfInfiniteScroll() && nextBookInSeries()) {
+      <div class="end-of-comic-action">
+        <button type="button" class="next-book-action-button" (click)="navigateToNextBook()">
+          <span class="action-icon">📖</span>
+          <span class="action-text">{{ 'readerCbx.reader.continueToNextBook' | transloco }}</span>
+          <span class="book-title">{{ getBookDisplayTitle(nextBookInSeries()) }}</span>
+        </button>
+      </div>
+        }
+      </div>
+    </div>
+    }
+
+    @if (clickToPaginate()) {
+    <div class="click-overlay is-visible" [class.rtl-overlay]="readingDirection() === CbxReadingDirection.RTL"
+      [class.magnifier-disabled]="isMagnifierActive()">
+      <div class="click-zone click-zone-prev" role="button" tabindex="0" (click)="onClickZonePrev($event)"
+        (keydown.enter)="onClickZonePrev($event)">
+        <span class="zone-arrow">&#9664;</span>
+      </div>
+      <div class="click-zone click-zone-menu" role="button" tabindex="0" (click)="onClickZoneMenu($event)"
+        (keydown.enter)="onClickZoneMenu($event)">
+      </div>
+      <div class="click-zone click-zone-next" role="button" tabindex="0" (click)="onClickZoneNext($event)"
+        (keydown.enter)="onClickZoneNext($event)">
+        <span class="zone-arrow">&#9654;</span>
+      </div>
+    </div>
+    }
+    } @else {
+    <div class="no-pages">
+      <p>{{ 'readerCbx.reader.noPagesAvailable' | transloco }}</p>
+    </div>
+    }
+    } @else {
+    <div class="loader-overlay">
+      <div class="loader-content">
+        <div class="spinner"></div>
+        <p class="loader-text">{{ 'readerCbx.reader.loadingBook' | transloco }}</p>
+      </div>
+    </div>
+    }
+  </div>
+
+  <app-cbx-footer
+    (hoverChange)="onFooterHovered($event)" />
+</div>

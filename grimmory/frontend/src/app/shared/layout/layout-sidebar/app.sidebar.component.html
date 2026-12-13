@@ -1,0 +1,438 @@
+<ng-container *transloco="let t; prefix: 'layout.menu'">
+<div class="menu-container">
+  <div class="sidebar-header">
+    <a class="sidebar-brand" [routerLink]="['/dashboard']" [attr.aria-label]="t('goToDashboard')">
+      <span class="sidebar-brand-mark" aria-hidden="true">
+        <img class="sidebar-brand-icon" src="assets/favicon.svg" alt="">
+      </span>
+      <span class="sidebar-brand-wordmark">Enve <em>Library</em></span>
+    </a>
+
+    <button
+      type="button"
+      class="sidebar-icon-button sidebar-mobile-landscape-action"
+      [pTooltip]="t('add')"
+      [tooltipDisabled]="!layoutService.isDesktop()"
+      tooltipPosition="bottom"
+      [attr.aria-label]="t('add')"
+      [appMenuTriggerFor]="addMenu"
+    >
+      <svg lucidePlus aria-hidden="true"></svg>
+    </button>
+
+    <app-menu
+      #addMenu
+      [ariaLabel]="t('add')">
+      @if (currentUser(); as user) {
+        @if (user.permissions.admin || user.permissions.canManageLibrary) {
+          <app-menu-item value="create-library" (selected)="dialogLauncherService.openLibraryCreateDialog()">
+            {{ t('createLibrary') }}
+          </app-menu-item>
+        }
+        <app-menu-item value="create-shelf" (selected)="bookDialogHelperService.openShelfCreatorDialog()">
+          {{ 'book.shelfCreator.title' | transloco }}
+        </app-menu-item>
+        <app-menu-item value="create-magic-shelf" (selected)="dialogLauncherService.openMagicShelfCreateDialog()">
+          {{ t('createMagicShelf') }}
+        </app-menu-item>
+      }
+    </app-menu>
+
+    @if (canUploadBooks()) {
+      <button
+        type="button"
+        class="sidebar-icon-button sidebar-mobile-landscape-action"
+        [attr.aria-label]="t('uploadBook')"
+        [pTooltip]="t('uploadBook')"
+        [tooltipDisabled]="!layoutService.isDesktop()"
+        tooltipPosition="bottom"
+        (click)="openUploadDialog()"
+      >
+        <svg lucideUpload aria-hidden="true"></svg>
+      </button>
+    }
+
+    <button
+      type="button"
+      cdkOverlayOrigin
+      #notificationsMobileOrigin="cdkOverlayOrigin"
+      class="sidebar-icon-button sidebar-mobile-landscape-action sidebar-notification-button"
+      [attr.aria-label]="t('notifications')"
+      [pTooltip]="t('notifications')"
+      [tooltipDisabled]="!layoutService.isDesktop()"
+      tooltipPosition="bottom"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="notificationsOpen() ? 'true' : 'false'"
+      (click)="toggleHeaderNotificationsPopover(notificationsMobileOrigin)"
+    >
+      <span class="sidebar-notification-button-content">
+        <svg lucideBell aria-hidden="true"></svg>
+        @if (shouldShowNotificationBadge()) {
+          <span class="sidebar-notification-badge">{{ completedTaskCount() }}</span>
+        }
+      </span>
+    </button>
+
+    <a
+      class="sidebar-icon-button sidebar-mobile-landscape-action"
+      [class.active-route]="isSettingsActive()"
+      [attr.aria-current]="isSettingsActive() ? 'page' : null"
+      [routerLink]="['/settings']"
+      [attr.aria-label]="t('settings')"
+      [pTooltip]="t('settings')"
+      [tooltipDisabled]="!layoutService.isDesktop()"
+      tooltipPosition="bottom"
+    >
+      <svg lucideSettings aria-hidden="true"></svg>
+    </a>
+
+    @if (currentUser(); as user) {
+      <button
+        type="button"
+        cdkOverlayOrigin
+        #userMobileOrigin="cdkOverlayOrigin"
+        class="sidebar-icon-button sidebar-mobile-user-button"
+        [attr.aria-label]="t('profile')"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="userPopoverOpen() ? 'true' : 'false'"
+        (click)="toggleUserPopover(userMobileOrigin)"
+      >
+        <span class="sidebar-user-avatar" aria-hidden="true">{{ userInitials() }}</span>
+      </button>
+    }
+
+    <button
+      type="button"
+      class="sidebar-icon-button sidebar-mobile-close-button"
+      [attr.aria-label]="'layout.closeNavigation' | transloco"
+      (click)="closeMobileSidebar()"
+    >
+      <svg lucideX aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  <div class="sidebar-nav-top">
+    <button
+      type="button"
+      class="sidebar-action-link sidebar-search-button bg-surface-200 hover:bg-surface-300 dark:bg-surface-800 dark:hover:bg-surface-700"
+      [pTooltip]="t('search')"
+      [tooltipDisabled]="!layoutService.desktopSidebarCollapsed()"
+      tooltipPosition="right"
+      (click)="openSearch()"
+    >
+      <svg lucideSearch aria-hidden="true"></svg>
+      <span class="sidebar-action-label">{{ t('search') }}</span>
+      <kbd class="sidebar-search-shortcut" aria-hidden="true">{{ searchShortcutLabel }}</kbd>
+    </button>
+  </div>
+
+  <div class="sidebar-nav">
+    @if (hearthUrl) {
+      <a class="sidebar-action-link hover:bg-surface-hover" [href]="hearthUrl" aria-label="Hearth">
+        <svg lucideArrowUpRight aria-hidden="true"></svg>
+        <span class="sidebar-action-label">Hearth</span>
+      </a>
+    }
+    <ul class="layout-sidebar-menu">
+      @for (section of sections(); track section.id) {
+        <li appSidebarSection [item]="section"></li>
+      }
+    </ul>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-actions">
+      <button
+        type="button"
+        class="sidebar-action-link sidebar-footer-action sidebar-toolbar-button hover:bg-surface-hover"
+        [pTooltip]="t('add')"
+        [tooltipDisabled]="!layoutService.isDesktop()"
+        tooltipPosition="top"
+        [attr.aria-label]="t('add')"
+        [appMenuTriggerFor]="addMenu"
+      >
+        <svg lucidePlus aria-hidden="true"></svg>
+        <span class="sidebar-footer-action-label">{{ t('add') }}</span>
+      </button>
+
+      @if (canUploadBooks()) {
+        <button
+          type="button"
+          class="sidebar-action-link sidebar-footer-action hover:bg-surface-hover"
+          [attr.aria-label]="t('uploadBook')"
+          [pTooltip]="t('uploadBook')"
+          [tooltipDisabled]="!layoutService.isDesktop()"
+          tooltipPosition="top"
+          (click)="openUploadDialog()"
+        >
+          <svg lucideUpload aria-hidden="true"></svg>
+          <span class="sidebar-footer-action-label">{{ t('uploadBook') }}</span>
+        </button>
+      }
+
+      <button
+        type="button"
+        cdkOverlayOrigin
+        #notificationsFooterOrigin="cdkOverlayOrigin"
+        class="sidebar-action-link sidebar-footer-action sidebar-notification-button hover:bg-surface-hover"
+        [attr.aria-label]="t('notifications')"
+        [pTooltip]="t('notifications')"
+        [tooltipDisabled]="!layoutService.isDesktop()"
+        tooltipPosition="top"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="notificationsOpen() ? 'true' : 'false'"
+        (click)="toggleFooterNotificationsPopover(notificationsFooterOrigin)"
+      >
+        <span class="sidebar-notification-button-content">
+          <svg lucideBell aria-hidden="true"></svg>
+          @if (shouldShowNotificationBadge()) {
+            <span class="sidebar-notification-badge">{{ completedTaskCount() }}</span>
+          }
+        </span>
+        <span class="sidebar-footer-action-label">{{ t('notifications') }}</span>
+      </button>
+
+      <a
+        class="sidebar-action-link sidebar-footer-action hover:bg-surface-hover"
+        [class.active-route]="isSettingsActive()"
+        [attr.aria-current]="isSettingsActive() ? 'page' : null"
+        [routerLink]="['/settings']"
+        [attr.aria-label]="t('settings')"
+        [pTooltip]="t('settings')"
+        [tooltipDisabled]="!layoutService.isDesktop()"
+        tooltipPosition="top"
+      >
+        <svg lucideSettings aria-hidden="true"></svg>
+        <span class="sidebar-footer-action-label">{{ t('settings') }}</span>
+      </a>
+
+    </div>
+    @if (currentUser(); as user) {
+      <div class="sidebar-footer-bottom">
+        <button
+          type="button"
+          cdkOverlayOrigin
+          #userFooterOrigin="cdkOverlayOrigin"
+          class="sidebar-user-trigger"
+          [attr.aria-label]="t('profile')"
+          [pTooltip]="user.name || user.username"
+          [tooltipDisabled]="!layoutService.desktopSidebarCollapsed()"
+          tooltipPosition="right"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="userPopoverOpen() ? 'true' : 'false'"
+          (click)="toggleUserPopover(userFooterOrigin)"
+        >
+          <span class="sidebar-user-avatar" aria-hidden="true">{{ userInitials() }}</span>
+          <span class="sidebar-user-meta">
+            <span class="sidebar-user-name">{{ user.name || user.username }}</span>
+            @if (user.name) {
+              <span class="sidebar-user-handle">&#64;{{ user.username }}</span>
+            }
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="sidebar-icon-button sidebar-collapse-button"
+          [attr.aria-label]="layoutService.sidebarCollapsed() ? t('expandSidebar') : t('collapseSidebar')"
+          [attr.aria-expanded]="!layoutService.sidebarCollapsed()"
+          [pTooltip]="layoutService.sidebarCollapsed() ? t('expandSidebar') : t('collapseSidebar')"
+          [tooltipDisabled]="!layoutService.desktopSidebarCollapsed()"
+          tooltipPosition="right"
+          (click)="layoutService.toggleSidebarCollapsed()"
+        >
+          @if (layoutService.sidebarCollapsed()) {
+            <svg lucidePanelLeftOpen aria-hidden="true"></svg>
+          } @else {
+            <svg lucidePanelLeftClose aria-hidden="true"></svg>
+          }
+        </button>
+      </div>
+    } @else {
+      <div class="sidebar-footer-bottom">
+        <button
+          type="button"
+          class="sidebar-icon-button sidebar-collapse-button"
+          [attr.aria-label]="layoutService.sidebarCollapsed() ? t('expandSidebar') : t('collapseSidebar')"
+          [attr.aria-expanded]="!layoutService.sidebarCollapsed()"
+          [pTooltip]="layoutService.sidebarCollapsed() ? t('expandSidebar') : t('collapseSidebar')"
+          [tooltipDisabled]="!layoutService.desktopSidebarCollapsed()"
+          tooltipPosition="right"
+          (click)="layoutService.toggleSidebarCollapsed()"
+        >
+          @if (layoutService.sidebarCollapsed()) {
+            <svg lucidePanelLeftOpen aria-hidden="true"></svg>
+          } @else {
+            <svg lucidePanelLeftClose aria-hidden="true"></svg>
+          }
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (notificationPopoverOrigin(); as notificationsOrigin) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="notificationsOrigin"
+      [cdkConnectedOverlayOpen]="notificationsOpen()"
+      [cdkConnectedOverlayPositions]="notificationPopoverPositions()"
+      [cdkConnectedOverlayViewportMargin]="8"
+      [cdkConnectedOverlayPush]="true"
+      [cdkConnectedOverlayFlexibleDimensions]="true"
+      [cdkConnectedOverlayHasBackdrop]="true"
+      cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+      cdkConnectedOverlayPanelClass="sidebar-notification-popover-pane"
+      (backdropClick)="closeNotificationsPopover()"
+      (detach)="closeNotificationsPopover()"
+    >
+      <section
+        class="sidebar-notification-popover surface-page"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        cdkTrapFocus
+        cdkTrapFocusAutoCapture
+        [attr.aria-label]="t('notifications')"
+        (keydown)="onNotificationsPopoverKeydown($event)"
+      >
+        <app-unified-notification-popover-component />
+      </section>
+    </ng-template>
+  }
+
+  @if (currentUser(); as user) {
+    @if (userPopoverOrigin(); as userOrigin) {
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="userOrigin"
+        [cdkConnectedOverlayOpen]="userPopoverOpen()"
+        [cdkConnectedOverlayPositions]="aboveMenuPositions"
+        [cdkConnectedOverlayViewportMargin]="8"
+        [cdkConnectedOverlayPush]="true"
+        [cdkConnectedOverlayFlexibleDimensions]="true"
+        [cdkConnectedOverlayHasBackdrop]="true"
+        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+        cdkConnectedOverlayPanelClass="user-account-popover-pane"
+        (backdropClick)="closeUserPopover()"
+        (detach)="closeUserPopover()"
+        (overlayKeydown)="onUserPopoverKeydown($event)"
+      >
+        <section
+          class="user-account-popover surface-page"
+          role="dialog"
+          aria-modal="true"
+          cdkTrapFocus
+          cdkTrapFocusAutoCapture
+          [attr.aria-label]="'settingsProfile.title' | transloco"
+        >
+          <header class="user-account-popover-header surface-card">
+            <div class="user-account-popover-title-row">
+              <h2>Enve Library <span>{{ appVersionLabel() }}</span></h2>
+              <button
+                type="button"
+                class="user-account-popover-icon-button"
+                cdkFocusInitial
+                [attr.aria-label]="t('documentation')"
+                (click)="openDocumentation()"
+              >
+                <svg lucideCircleQuestionMark aria-hidden="true"></svg>
+              </button>
+            </div>
+
+            <a [href]="sourceUrl" class="text-sm underline">Enve Library · Source and credits</a>
+            @if (updateAvailable()) {
+              <div class="user-account-popover-header-actions">
+                <button
+                  appButton
+                  variant="primary"
+                  type="button"
+                  (click)="openChangelogDialog()"
+                >
+                  <svg lucideArrowUpRight aria-hidden="true"></svg>
+                  <span>{{ t('updateAvailable') }}</span>
+                </button>
+              </div>
+            }
+          </header>
+
+          <div class="user-account-popover-body">
+            @if (!user.permissions.demoUser) {
+              <button type="button" class="menu-item user-account-popover-action" (click)="openAccountSettings()">
+                <svg lucideUserPen aria-hidden="true"></svg>
+                <span>{{ 'settingsProfile.title' | transloco }}</span>
+              </button>
+            }
+
+            @if (canAccessReadingStats()) {
+              <button
+                type="button"
+                class="menu-item user-account-popover-action"
+                (click)="openReadingStats()"
+              >
+                <svg lucideChartColumn aria-hidden="true"></svg>
+                <span>{{ t('readingStats') }}</span>
+              </button>
+            }
+
+            <div class="flex flex-col-reverse">
+              <button
+                type="button"
+                class="menu-item user-account-popover-action"
+                aria-controls="user-account-appearance-menu"
+                [attr.aria-expanded]="appearanceMenuOpen()"
+                (click)="toggleAppearanceMenu()"
+              >
+                <svg lucidePalette aria-hidden="true"></svg>
+                <span>{{ 'layout.theme.appearance' | transloco }}</span>
+                <span class="ml-auto mr-1.5 min-w-0 max-w-[4.75rem] overflow-hidden text-ellipsis whitespace-nowrap text-xs text-text-secondary">{{ selectedAppearanceLabel() }}</span>
+                <svg
+                  lucideChevronDown
+                  class="size-2.5 shrink-0 text-text-secondary! transition-transform duration-150"
+                  [class.rotate-180]="appearanceMenuOpen()"
+                  aria-hidden="true">
+                </svg>
+              </button>
+
+              <div
+                id="user-account-appearance-menu"
+                class="pointer-events-none grid origin-bottom grid-rows-[0fr] translate-y-0.5 opacity-0 transition-[grid-template-rows,opacity,transform] duration-150 ease-out data-[open=true]:pointer-events-auto data-[open=true]:mt-0.5 data-[open=true]:border-t data-[open=true]:border-border data-[open=true]:pt-0.5 data-[open=true]:grid-rows-[1fr] data-[open=true]:translate-y-0 data-[open=true]:opacity-100 motion-reduce:transition-none"
+                [attr.aria-label]="'layout.theme.appearance' | transloco"
+                [attr.aria-hidden]="!appearanceMenuOpen()"
+                [attr.data-open]="appearanceMenuOpen()"
+                [attr.inert]="appearanceMenuOpen() ? null : ''"
+              >
+                <div class="min-h-0 overflow-hidden">
+                  <div class="flex flex-col gap-0.5 pb-0.5 pl-[calc(var(--control-icon-size)+var(--menu-item-gap))]">
+                    @for (option of appearanceOptions; track option.value) {
+                      <button
+                        type="button"
+                        class="menu-item user-account-popover-action aria-pressed:bg-active-surface aria-pressed:text-primary! aria-pressed:[&_svg]:text-primary!"
+                        [attr.aria-pressed]="selectedAppearancePreference() === option.value"
+                        (click)="updateAppearancePreference(option.value)"
+                      >
+                        <svg [lucideIcon]="option.icon" aria-hidden="true"></svg>
+                        <span>{{ option.labelKey | transloco }}</span>
+                        @if (selectedAppearancePreference() === option.value) {
+                          <svg lucideCheck class="ml-auto text-primary!" aria-hidden="true"></svg>
+                        }
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="user-account-popover-footer">
+            <button type="button" class="menu-item user-account-popover-logout" (click)="logout()">
+              <svg lucideLogOut aria-hidden="true"></svg>
+              <span>{{ t('logout') }}</span>
+            </button>
+          </footer>
+        </section>
+      </ng-template>
+    }
+  }
+</div>
+
+</ng-container>

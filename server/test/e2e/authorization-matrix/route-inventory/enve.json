@@ -1,0 +1,93 @@
+[
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "discover",
+    "httpMethod": "GET",
+    "path": "/enve",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": true,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "public"
+  },
+  {
+    "file": "server/src/modules/enve/discovery.controller.ts",
+    "className": "DiscoveryController",
+    "methodName": "discover",
+    "httpMethod": "GET",
+    "path": "/enve/discover",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/enve/discovery.controller.ts",
+    "className": "DiscoveryController",
+    "methodName": "tags",
+    "httpMethod": "GET",
+    "path": "/enve/discover/tags",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "endpoints",
+    "httpMethod": "GET",
+    "path": "/enve/endpoints",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": true,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "public"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "hearth",
+    "httpMethod": "GET",
+    "path": "/enve/hearth",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "listen",
+    "httpMethod": "GET",
+    "path": "/enve/listening",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "positions",
+    "httpMethod": "POST",
+    "path": "/enve/positions",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  }
+]

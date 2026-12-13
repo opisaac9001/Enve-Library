@@ -1,0 +1,97 @@
+<div
+  class="reader"
+  [class.immersive]="immersiveMode()"
+  [style.background-color]="readerState().theme.bg ?? ''">
+
+  @for (color of [readerState().theme.bg]; track color) {
+    <div class="browser-bar top-0" [style.background]="color" aria-hidden="true"></div>
+  }
+  @for (color of [forceNavbarVisible() ? 'var(--reader-chrome-bg)' : readerState().theme.bg]; track color) {
+    <div class="browser-bar bottom-0" [style.background]="color" aria-hidden="true"></div>
+  }
+
+  <div class="header-trigger-zone"
+       [class.inactive]="headerVisible() || immersiveMode()"
+       (mouseenter)="onHeaderTriggerZoneEnter()"></div>
+  <div class="footer-trigger-zone"
+       [class.inactive]="forceNavbarVisible() || immersiveMode()"
+       (mouseenter)="onFooterTriggerZoneEnter()"></div>
+
+  @if (isLoading()) {
+    <div class="loader-overlay">
+      <div class="loader-content">
+        <div class="spinner"></div>
+        <p class="loader-text">{{ 'readerEbook.reader.loadingBook' | transloco }}</p>
+      </div>
+    </div>
+  }
+
+  <app-reader-header
+    (hoverChange)="onHeaderHovered($event)" />
+
+  <div class="reader-content" style="position: relative;">
+    @if (isCurrentCfiBookmarked()) {
+      <div class="bookmark-indicator">
+        <svg width="48" height="64" viewBox="0 0 48 64">
+          <polygon points="0,0 48,0 48,64 24,48 0,64" fill="red"/>
+        </svg>
+      </div>
+    }
+    <div id="foliate-container" tabindex="0"></div>
+  </div>
+
+  <app-reader-navbar
+    [progressData]="progressData()"
+    [forceVisible]="forceNavbarVisible()"
+    [sectionFractions]="sectionFractions()"
+    (progressChange)="onProgressChange($event)"
+    (hoverChange)="onFooterHovered($event)" />
+
+  <app-reader-sidebar />
+  <app-reader-left-sidebar />
+
+  @if (showQuickSettings()) {
+    <app-reader-quick-settings
+      [stateService]="stateService"
+      [bookId]="bookId"
+      (closed)="showQuickSettings.set(false)"
+      (openFullSettings)="showControls.set(true)" />
+  }
+
+  @if (showControls()) {
+    <app-settings-dialog
+      [stateService]="stateService"
+      [viewManager]="viewManager"
+      [bookId]="bookId"
+      (closed)="showControls.set(false)" />
+  }
+
+  @if (showMetadata()) {
+    <app-reader-book-metadata-dialog
+      [book]="book()"
+      (closed)="showMetadata.set(false)"
+    />
+  }
+
+  <app-text-selection-popup
+    [visible]="selectionState().visible"
+    [position]="selectionState().position"
+    [showBelow]="selectionState().showBelow"
+    [overlappingAnnotationId]="selectionState().overlappingAnnotationId"
+    [selectedText]="selectionState().selectedText"
+    [linkUrl]="selectionState().linkUrl"
+    (action)="handleSelectionAction($event)"
+  />
+
+  @if (noteDialogState().visible) {
+    <app-reader-note-dialog
+      [data]="noteDialogState().data"
+      (saved)="onNoteSave($event)"
+      (cancelled)="onNoteCancel()"
+    />
+  }
+
+  @if (showShortcutsHelp()) {
+    <app-ebook-shortcuts-help (closed)="showShortcutsHelp.set(false)" />
+  }
+</div>

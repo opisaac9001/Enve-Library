@@ -1,0 +1,113 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
+import AppSidebar from '@/components/AppSidebar.vue'
+import LibraryNavigation from '@/components/LibraryNavigation.vue'
+import MobileShellBar from '@/components/MobileShellBar.vue'
+import CommandPalette from '@/features/command-palette/components/CommandPalette.vue'
+import BookMetadataFetchWidget from '@/features/book-metadata-fetch/components/BookMetadataFetchWidget.vue'
+import { useAppStyleScope } from '@/composables/useAppStyleScope'
+import { useShellGlowAnchor } from '@/composables/useShellGlowAnchor'
+import { useShellServices } from '@/composables/useShellServices'
+import { useThemeStore } from '@/stores/theme'
+
+const route = useRoute()
+const themeStore = useThemeStore()
+useAppStyleScope()
+useShellServices()
+
+const shellGlow = ref<HTMLElement | null>(null)
+useShellGlowAnchor(shellGlow)
+
+const readingPages = new Set([
+  'hearth',
+  'discover',
+  'listening',
+  'up-next',
+  'notebook',
+  'clubs',
+  'book-detail',
+  'libraries',
+  'library',
+  'smart-scopes',
+  'smartScope',
+  'collections',
+  'collection',
+  'authors',
+  'author-detail',
+  'series',
+  'series-detail',
+  'genres',
+  'genre-detail',
+  'tags',
+  'tag-detail',
+])
+const reading = computed(() => readingPages.has(String(route.name)))
+
+const BOOK_ROUTE_NAMES = new Set(['book-detail'])
+
+/**
+ * The request drawer is a child route of the list, so the list has to stay mounted while the URL
+ * moves under it. Keying on the path would remount it, re-fetch the rows and run the page
+ * transition every time a drawer opened.
+ */
+const REQUEST_ROUTE_NAMES = new Set(['book-requests', 'book-request-detail', 'book-request-releases'])
+
+// Grid views are kept alive so scroll position and virtual list state survive
+// round-trips to the book detail / metadata editor page.
+const GRID_VIEW_NAMES = [
+  'HomeView',
+  'SmartScopeView',
+  'CollectionView',
+  'AuthorsView',
+  'SeriesView',
+  'SeriesDetailView',
+  'TaxonomyIndexView',
+  'TaxonomyView',
+  'AuthorDetailView',
+  'LibrariesView',
+  'SmartScopesView',
+  'CollectionsView',
+  'StatisticsBooksView',
+]
+
+const viewKey = computed(() => {
+  const name = String(route.name)
+  if (BOOK_ROUTE_NAMES.has(name)) return name
+  if (REQUEST_ROUTE_NAMES.has(name)) return 'requests'
+  if (name.startsWith('settings-')) return 'settings'
+  if (name.startsWith('tools-')) return 'tools'
+  // The books behind a Library Stats number differ only by the query, so each address is its own page.
+  if (name === 'statistics-books') return route.fullPath
+  return route.path
+})
+</script>
+
+<template>
+  <SidebarProvider :drawer="reading" :data-reading-room="reading || undefined" class="app-shell min-h-svh" :class="themeStore.appliedBackgroundClass">
+    <AppSidebar />
+    <SidebarInset
+      class="app-shell-inset flex flex-col h-svh min-w-0 overflow-hidden relative bg-transparent"
+      :class="{ 'pb-(--shell-gap)': !reading }"
+    >
+      <div ref="shellGlow" aria-hidden="true" class="shell-glow" />
+      <LibraryNavigation v-if="reading" />
+      <MobileShellBar v-else />
+      <div
+        class="app-shell-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden relative motion-safe:scroll-smooth bg-transparent"
+        :class="reading ? 'px-3 pt-3 sm:pt-5' : 'ps-(--shell-content-gutter) pe-(--shell-gap) pt-(--shell-gap)'"
+      >
+        <router-view v-slot="{ Component }">
+          <Transition name="page" mode="out-in">
+            <KeepAlive :include="GRID_VIEW_NAMES" :max="10">
+              <component :is="Component" :key="viewKey" />
+            </KeepAlive>
+          </Transition>
+        </router-view>
+      </div>
+    </SidebarInset>
+    <BookMetadataFetchWidget :hide-book-card="route.name === 'settings-metadata-auto-fetch'" />
+    <CommandPalette />
+  </SidebarProvider>
+</template>

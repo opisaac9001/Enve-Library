@@ -1,0 +1,359 @@
+<ng-container *transloco="let t; prefix: 'settingsDevice'">
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="main-container">
+  <div class="settings-header">
+    <h2 class="settings-title">
+      <i class="pi pi-tablet"></i>
+      {{ t('kobo.title') }}
+      <app-external-doc-link docType="kobo" />
+    </h2>
+    <p class="settings-description">
+      {{ t('kobo.description') }}
+    </p>
+  </div>
+
+  @if (hasKoboTokenPermission) {
+    <div class="settings-content">
+      <div class="preferences-section">
+        <div class="section-header">
+          <h3 class="section-title">
+            <i class="pi pi-sync"></i>
+            {{ t('kobo.syncConfig') }}
+          </h3>
+          <p class="section-description">
+            {{ t('kobo.syncConfigDesc') }}
+          </p>
+        </div>
+
+        <div class="settings-card" [formGroup]="syncForm">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-label-row">
+                <span class="setting-label">{{ t('kobo.enableSync') }}</span>
+                <p-toggle-switch
+                  inputId="koboSyncEnabled"
+                  formControlName="syncEnabled"
+                  (onChange)="onSyncToggle($event.checked)" />
+              </div>
+              <p class="setting-description">
+                {{ t('kobo.enableSyncDesc') }}
+              </p>
+            </div>
+          </div>
+
+          @if (syncForm.controls.syncEnabled.value) {
+            <div class="setting-item">
+              <div class="setting-info">
+
+                @if (!koboSettings.convertToKepub) {
+                  <p class="setting-warning border-l-red-700 dark:border-l-red-300" role="status" aria-live="polite" aria-atomic="true">
+                    <i class="pi pi-exclamation-triangle text-red-700 dark:text-red-300" aria-hidden="true"></i>
+                    @if (isAdmin) {
+                      {{ t('kobo.twoWaySyncKepubWarningAdmin') }}
+                    } @else {
+                      {{ t('kobo.twoWaySyncKepubWarning') }}
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+          }
+
+          @if (syncForm.controls.syncEnabled.value) {
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.token') }}</span>
+                  <div class="token-input-group">
+                    <input
+                      pInputText
+                      id="koboToken"
+                      formControlName="token"
+                      [type]="showToken ? 'text' : 'password'"
+                      aria-label="{{ t('kobo.token') }}"
+                      readonly
+                      class="token-input"
+                    />
+                    <p-button
+                      icon="pi pi-copy"
+                      outlined="true"
+                      severity="info"
+                      size="small"
+                      (onClick)="copyText(syncForm.controls.token.value, 'Token')"
+                      [disabled]="!syncForm.controls.token.value" />
+                    <p-button
+                      [icon]="showToken ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                      outlined="true"
+                      severity="info"
+                      size="small"
+                      (onClick)="toggleShowToken()"
+                      [disabled]="!syncForm.controls.token.value" />
+                    <p-button
+                      icon="pi pi-refresh"
+                      outlined="true"
+                      severity="warn"
+                      size="small"
+                      (onClick)="confirmRegenerateToken()"
+                      [disabled]="!credentialsSaved" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.tokenDesc') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.apiPath') }}</span>
+                  <div class="token-input-group">
+                    <input
+                      pInputText
+                      id="koboApiPath"
+                      [value]="koboApiPath"
+                      [type]="showToken ? 'text' : 'password'"
+                      aria-label="{{ t('kobo.apiPath') }}"
+                      readonly
+                      class="token-input"
+                    />
+                    <p-button
+                      icon="pi pi-copy"
+                      outlined="true"
+                      severity="info"
+                      size="small"
+                      [ariaLabel]="t('kobo.apiPath')"
+                      (onClick)="copyText(koboApiPath, t('kobo.apiPath'))"
+                      [disabled]="!koboApiPath" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.apiPathDesc') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.markAsReading', {value: syncForm.controls.progressMarkAsReadingThreshold.value.toFixed(0)}) }}</span>
+                  <div class="slider-container">
+                    <p-slider
+                      id="koboMarkAsReadingThreshold"
+                      formControlName="progressMarkAsReadingThreshold"
+                      [min]="1"
+                      [max]="10"
+                      [step]="1"
+                      (onChange)="onProgressThresholdsChange()" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.markAsReadingDesc') }}
+                  <br>
+                  <strong>{{ t('kobo.recommended') }}</strong> {{ t('kobo.markAsReadingRec') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.markAsFinished', {value: syncForm.controls.progressMarkAsFinishedThreshold.value.toFixed(0)}) }}</span>
+                  <div class="slider-container">
+                    <p-slider
+                      id="koboMarkAsFinishedThreshold"
+                      formControlName="progressMarkAsFinishedThreshold"
+                      [min]="90"
+                      [max]="100"
+                      [step]="1"
+                      (onChange)="onProgressThresholdsChange()" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.markAsFinishedDesc') }}
+                  <br>
+                  <strong>{{ t('kobo.recommended') }}</strong> {{ t('kobo.markAsFinishedRec') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.autoAddLabel') }}</span>
+                  <p-toggle-switch
+                    inputId="koboAutoAddToShelf"
+                    formControlName="autoAddToShelf"
+                    (onChange)="onAutoAddToggle($event.checked)" />
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.autoAddDesc') }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (isAdmin && hasHydratedKoboAdmin) {
+        <div class="preferences-section">
+          <div class="section-header">
+            <h3 class="section-title">
+              <i class="pi pi-cog"></i>
+              {{ t('kobo.adminSettings') }}
+            </h3>
+            <p class="section-description">
+              {{ t('kobo.adminSettingsDesc') }}
+            </p>
+          </div>
+
+          <div class="settings-card">
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.convertKepub') }}</span>
+                  <p-toggle-switch
+                    id="convertToKepub"
+                    [(ngModel)]="koboSettings.convertToKepub"
+                    (ngModelChange)="onToggleChange()" />
+                </div>
+                <p class="setting-description">
+                  <strong>{{ t('kobo.pros') }}</strong> {{ t('kobo.convertKepubPros') }}
+                  <br>
+                  <strong>{{ t('kobo.cons') }}</strong> {{ t('kobo.convertKepubCons') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.conversionSizeLimit', {value: koboSettings.conversionLimitInMb}) }}</span>
+                  <div class="slider-container">
+                    <p-slider
+                      id="conversionLimit"
+                      [(ngModel)]="koboSettings.conversionLimitInMb"
+                      [min]="1"
+                      [max]="250"
+                      [step]="1"
+                      (ngModelChange)="onSliderChange()" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.conversionSizeLimitDesc') }}
+                  <br>
+                  <strong>{{ t('kobo.recommended') }}</strong> {{ t('kobo.conversionSizeLimitRec') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.forceHyphenation') }}</span>
+                  <p-toggle-switch
+                    id="forceEnableHyphenation"
+                    [(ngModel)]="koboSettings.forceEnableHyphenation"
+                    (ngModelChange)="onToggleChange()" />
+                </div>
+                <p class="setting-description" [innerHTML]="t('kobo.forceHyphenationDesc')">
+                </p>
+              </div>
+            </div>
+
+            <p-divider />
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.convertCbx') }}</span>
+                  <p-toggle-switch
+                    id="convertCbxToEpub"
+                    [(ngModel)]="koboSettings.convertCbxToEpub"
+                    (ngModelChange)="onToggleChange()" />
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.convertCbxDesc') }}
+                </p>
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+            <div class="setting-label-row">
+              <span class="setting-label">{{ t('kobo.imageCompression', {value: koboSettings.conversionImageCompressionPercentage}) }}</span>
+              <div class="slider-container">
+                <p-slider
+                  id="conversionLimit"
+                  [(ngModel)]="koboSettings.conversionImageCompressionPercentage"
+                  [min]="1"
+                  [max]="100"
+                  [step]="1"
+                  (ngModelChange)="onSliderChange()" />
+              </div>
+            </div>
+                <p class="setting-description">
+                  {{ t('kobo.imageCompressionDesc') }}
+                </p>
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.cbxSizeLimit', {value: koboSettings.conversionLimitInMbForCbx}) }}</span>
+                  <div class="slider-container">
+                    <p-slider
+                      id="conversionLimitForCbx"
+                      [(ngModel)]="koboSettings.conversionLimitInMbForCbx"
+                      [min]="1"
+                      [max]="500"
+                      [step]="1"
+                      (ngModelChange)="onSliderChange()" />
+                  </div>
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.cbxSizeLimitDesc') }}
+                  <br>
+                  <strong>{{ t('kobo.recommended') }}</strong> {{ t('kobo.cbxSizeLimitRec') }}
+                </p>
+              </div>
+            </div>
+
+            <p-divider />
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label-row">
+                  <span class="setting-label">{{ t('kobo.forwardToKoboStore') }}</span>
+                  <p-toggle-switch
+                    id="forwardToKoboStore"
+                    [(ngModel)]="koboSettings.forwardToKoboStore"
+                    (ngModelChange)="onToggleChange()" />
+                </div>
+                <p class="setting-description">
+                  {{ t('kobo.forwardToKoboStoreDesc') }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="settings-content">
+      <div class="access-denied-card">
+        <i class="pi pi-lock"></i>
+        <div class="access-denied-content">
+          <h3>{{ t('accessRestricted') }}</h3>
+          <p>
+            {{ t('kobo.accessDenied') }}
+            <br>
+            {{ t('contactAdmin') }}
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+</ng-container>

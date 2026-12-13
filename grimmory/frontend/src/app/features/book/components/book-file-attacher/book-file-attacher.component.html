@@ -1,0 +1,112 @@
+<ng-container *transloco="let t; prefix: 'book.fileAttacher'">
+  <div class="book-file-attacher-container">
+    <div class="panel-header">
+      <div class="header-icon-wrapper">
+        <i class="pi pi-link header-icon"></i>
+      </div>
+      <div class="header-text">
+        <h2 class="panel-title">{{ isBulkMode ? t('titleBulk') : t('title') }}</h2>
+        <p class="panel-description">{{ isBulkMode ? t('descriptionBulk') : t('description') }}</p>
+      </div>
+      <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="secondary" (click)="closeDialog()"
+        class="close-button" />
+    </div>
+
+    <div class="dialog-content">
+      <!-- Source Book(s) Info -->
+      <div class="source-info">
+        <h3 class="section-title">{{ isBulkMode ? t('sourceBooksLabel', { count: sourceBooks.length }) :
+          t('sourceBookLabel', { count: sourceBooks.length }) }}</h3>
+        <div class="source-books-list">
+          @for (book of sourceBooks; track book.id) {
+          <div class="book-info-card">
+            <div class="book-title">{{ book.metadata?.title || t('unknownTitle') }}</div>
+            @if (book.metadata?.authors?.length) {
+            <div class="book-authors">{{ book.metadata?.authors?.join(', ') }}</div>
+            }
+            <div class="file-info">
+              <i class="pi pi-file"></i>
+              <span>
+                @if (book.primaryFile; as file) {
+                  {{ file.extension?.toUpperCase() || file.bookType || t('unknownFormat') }} - {{ file.fileName || t('unknownFilename') }}
+                } @else {
+                  {{ t('unknownFile') }}
+                }
+              </span>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Target Book Selection -->
+      <div class="target-selection">
+        <h3 class="section-title">{{ t('selectTargetBook') }}</h3>
+        <p-autocomplete [(ngModel)]="targetInputValue"
+          [suggestions]="filteredBooks()" (completeMethod)="filterBooks($event)"
+          (input)="onSearchInput($event)" (onClear)="onBookClear()" optionLabel="metadata.title" [dropdown]="true" [showClear]="true"
+          [completeOnFocus]="true" [delay]="0" [placeholder]="t('searchPlaceholder')"
+          appendTo="self" [overlayOptions]="{styleClass: 'w-full'}" fluid [disabled]="attachMutation.isPending()">
+          <ng-template let-book #item>
+            <div class="book-suggestion">
+              <div class="suggestion-title">{{ book.metadata?.title || t('unknownTitle') }}</div>
+              @if (book.metadata?.authors?.length) {
+              <div class="suggestion-authors">{{ book.metadata.authors.join(', ') }}</div>
+              }
+              @if (book.primaryFile) {
+              <div class="suggestion-format">{{ book.primaryFile.extension?.toUpperCase() || book.primaryFile.bookType
+                }}</div>
+              }
+            </div>
+          </ng-template>
+          <ng-template let-book #selecteditem>
+            <span>
+              {{ book.metadata?.title || ('Book #' + book.id) }}
+              @if (book.metadata?.authors?.length) {
+              - {{ book.metadata.authors.join(', ') }}
+              }
+            </span>
+          </ng-template>
+          <ng-template #empty>
+            @if (isSearching()) {
+            <span><i class="pi pi-spin pi-spinner"></i> {{ 'common.loading' | transloco }}</span>
+            } @else if (targetsQuery.isError()) {
+            <span>{{ 'browse.book.loadError' | transloco }}</span>
+            } @else {
+            <span>{{ 'book.searcher.noResults' | transloco }}</span>
+            }
+          </ng-template>
+        </p-autocomplete>
+      </div>
+
+      <!-- Options -->
+      <div class="delete-option">
+        <p-checkbox [(ngModel)]="moveFiles" [binary]="true" inputId="moveFiles" [disabled]="attachMutation.isPending()" />
+        <label for="moveFiles" class="delete-label">
+          {{ t('moveFilesLabel') }}
+        </label>
+      </div>
+
+      <!-- Warning Message -->
+      <div class="warning-message">
+        <i class="pi pi-info-circle"></i>
+        <div class="warning-text">
+          @if (moveFiles()) {
+          <p>{{ isBulkMode ? t('warningMoveBulk') : t('warningMove') }}</p>
+          } @else {
+          <p>{{ isBulkMode ? t('warningNoMoveBulk') : t('warningNoMove') }}</p>
+          }
+          <p>{{ isBulkMode ? t('warningDeleteBulk') : t('warningDelete') }}</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <p-button [label]="'common.cancel' | transloco" [outlined]="true" severity="secondary" (click)="closeDialog()"
+          [disabled]="attachMutation.isPending()" />
+        <p-button [label]="isBulkMode ? t('attachFilesBulk') : t('attachFile')" icon="pi pi-link" (click)="attach()"
+          [disabled]="!canAttach()" [loading]="attachMutation.isPending()" />
+      </div>
+    </div>
+  </div>
+</ng-container>

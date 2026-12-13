@@ -1,0 +1,58 @@
+name: enve-library
+services:
+  library:
+    build:
+      context: .
+      args:
+        SOURCE_REVISION: ${SOURCE_REVISION:-main}
+        VITE_SOURCE_REVISION: ${SOURCE_REVISION:-main}
+        APP_VERSION: ${SOURCE_REVISION:-dev}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${ENVE_PORT:-3000}:3000"
+    environment:
+      APP_URL: ${ENVE_URL:?Set ENVE_URL}
+      CLIENT_URL: ${ENVE_URL}
+      GITHUB_RELEASES_REPO: opisaac9001/Enve-Library
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./enve/setup}
+      JWT_SECRET: ${JWT_SECRET:?Run ./enve/setup}
+      SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?Run ./enve/setup}
+      EMAIL_ENCRYPTION_KEY: ${EMAIL_ENCRYPTION_KEY:-}
+      MIGRATION_ENCRYPTION_KEY: ${MIGRATION_ENCRYPTION_KEY:-}
+      BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_ENCRYPTION_KEY:-}
+      AI_ENCRYPTION_KEY: ${AI_ENCRYPTION_KEY:-}
+      LIBRARY_BROWSE_ROOT: /books
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - library-data:/data
+      - ${BOOKS_HOST_PATH:-./books}:/books:ro
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "library", "-d", "library"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  library-data:
+  postgres-data:

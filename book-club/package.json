@@ -1,0 +1,36 @@
+{
+  "name": "enve-book-clubs",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "start": "node src/homelab/server.mjs",
+    "setup": "node src/homelab/setup.mjs",
+    "backup": "node src/homelab/maintenance.mjs backup",
+    "restore": "node src/homelab/maintenance.mjs restore",
+    "check": "node src/homelab/maintenance.mjs check",
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8794",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "seed:worker": "node scripts/seed-worker.mjs",
+    "test": "npm run test:homelab",
+    "test:homelab": "node --test test/homelab.test.mjs test/accounts.test.mjs test/roles.test.mjs test/social.test.mjs test/community.test.mjs test/experience.test.mjs test/reader.test.mjs test/together.test.mjs test/reader-social.test.mjs test/connections.test.mjs test/catalog-covers.test.mjs test/continue-reading.test.mjs test/discussion-catchup.test.mjs test/copy-retry.test.mjs",
+    "test:worker": "node --test test/clubs.test.mjs",
+    "verify:release": "node scripts/verify-release.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "description": "A self-hosted reading club with a browser client, shared reading plans, discussions, and a documented HTTP API.",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/opisaac9001/Enve-Library.git"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.1"
+    }
+  }
+}

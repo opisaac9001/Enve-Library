@@ -1,0 +1,157 @@
+html[data-hearth]:not([data-hearth='custom']) {
+  --app-font-serif: 'Fraunces Variable', Georgia, serif;
+  --background: #f6deaa;
+  --card: #fbebc8;
+  --muted: #efd199;
+  --foreground: #1c1513;
+  --muted-foreground: #5a4535;
+  --hearth-wood: #794b31;
+  --hearth-edge: #fff6e2;
+  --border: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --input: color-mix(in srgb, var(--foreground) 32%, transparent);
+  --popover: var(--card);
+  --secondary: var(--muted);
+  --accent: color-mix(in srgb, var(--primary) 14%, var(--card));
+  --accent-foreground: var(--foreground);
+  --card-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-heading-foreground: var(--muted-foreground);
+  --sidebar-count-foreground: var(--muted-foreground);
+  --surface-ground: var(--background);
+  --surface-card: var(--card);
+  --surface-1: var(--card);
+  --surface-2: var(--accent);
+  --surface-3: var(--muted);
+  --surface-4: var(--muted);
+  --surface-edge: var(--border);
+  --ring: var(--primary);
+  --sidebar-active-bg: var(--accent);
+
+  &.dark {
+    --background: #2d2322;
+    --card: #3a2b26;
+    --muted: #1c1513;
+    --foreground: #f6deaa;
+    --muted-foreground: #d4be98;
+    --hearth-edge: #f6deaa;
+  }
+
+  &.accent-orange {
+    --primary: #994300;
+    --primary-foreground: white;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+  }
+
+  &.dark.accent-orange {
+    --primary: #f5921a;
+    --primary-foreground: #1c1513;
+  }
+
+  &[data-hearth='classic'] {
+    --background: #f7f2e9;
+    --card: white;
+    --muted: #efe8db;
+    --foreground: #231f1b;
+    --muted-foreground: #6a5e50;
+  }
+
+  &.dark[data-hearth='classic'],
+  &[data-hearth='oled'] {
+    --background: #0c0a09;
+    --card: #191512;
+    --muted: black;
+    --foreground: #f0e9dc;
+    --muted-foreground: #a99f92;
+  }
+
+  &[data-hearth='oled'] {
+    --background: black;
+    --card: #0c0c0d;
+  }
+
+  &[data-hearth='eink'] {
+    --background: white;
+    --card: white;
+    --muted: white;
+    --foreground: black;
+    --muted-foreground: #333;
+    --primary: black;
+    --primary-foreground: white;
+    --border: black;
+    --accent: #eee;
+    --radius: 0;
+  }
+
+  .shell-glow {
+    display: none;
+  }
+  .app-shell {
+    background: var(--background);
+  }
+  [data-sidebar='menu-button'] {
+    border-radius: 1.5rem;
+  }
+  [data-testid='page-title-row'] {
+    padding-block: 0.45rem;
+  }
+  .auth-plate {
+    --plate: var(--card);
+  }
+}
+
+html[data-hearth='parchment'] .app-shell-inset {
+  background: radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 57%);
+}
+
+.hearth-cover {
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    1px 1px 0 var(--hearth-edge, var(--border)),
+    2px 2px 0 #1c1513,
+    3px 7px 12px -4px #1c151362;
+}
+.hearth-ledge {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  border-bottom: 1px solid var(--border);
+}
+html[data-hearth='parchment'] .hearth-ledge {
+  border-bottom: 6px solid var(--hearth-wood);
+  box-shadow:
+    0 2px #1c1513,
+    0 11px 12px -10px #1c1513;
+}
+html[data-hearth='eink'] .app-shell :is(a, button, select, input, .hearth-cover, .hearth-card, .hearth-dock) {
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+  animation: none;
+}
+html[data-hearth='eink'] .hearth-cover {
+  border: 1px solid;
+}
+
+.hearth-card progress {
+  appearance: none;
+  background: var(--border);
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.hearth-card progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.hearth-card progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.hearth-card progress::-moz-progress-bar {
+  background: var(--primary);
+}
