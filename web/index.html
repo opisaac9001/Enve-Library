@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' blob: 'unsafe-inline'; frame-src blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>Enve Library</title>
+    <link rel="icon" href="enve-library.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="reader-marks.css" />
+    <link rel="stylesheet" href="smart-shelves.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <section id="login-view" class="login hidden" aria-label="Sign in">
+      <div class="login-card">
+        <small class="kicker">Read, listen, discuss</small>
+        <img src="enve-library.svg" class="brand-mark" alt="" />
+        <h1 class="brand-title"><span class="brand-enve">Enve</span> Library</h1>
+        <p class="login-tag">Sign in to your account</p>
+        <form id="login-form" novalidate>
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" autocomplete="username" required />
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-wide">Sign in</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="app-view" class="app hidden">
+      <header class="topbar">
+        <div class="identity">
+          <button id="menu" class="bare" aria-label="Open library menu">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2ZM9 5v14" /></svg>
+          </button>
+          <a class="brand" href="#/hearth"
+            ><img src="enve-library.svg" class="brand-mark brand-mark-small" alt="" /><span
+              >Enve <em>Library</em></span
+            ></a
+          >
+        </div>
+        <nav class="nav-pill" aria-label="Primary">
+          <a href="#/hearth" data-nav="hearth"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M12 2c1 7-6 7-3 12 1-2 3-2 4-5 8 6 6 13-1 13S2 15 6 9c0 2 0 3 1 3 0-5 4-6 5-10Z"
+              /></svg
+            >Hearth</a
+          ><a href="#/library" data-nav="library"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16 8l-3 5-5 3 3-5Z" /></svg
+            >Discover</a
+          ><a href="#/listen" data-nav="listen"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 17v-5a9 9 0 0 1 18 0v5M3 14q0-2 2-2h3v8H5q-2 0-2-2ZM21 14q0-2-2-2h-3v8h3q2 0 2-2Z"
+              /></svg
+            >Listen</a
+          ><a href="#/clubs" data-nav="clubs"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M15 21v-3q0-4-7-4t-7 4v3M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM16 3q6 4 0 8M18 14q5 0 5 7"
+              /></svg
+            >Clubs</a
+          ><a href="#/notebook" data-nav="notebook"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M5 20V5q0-2 2-2h12v10M5 20q0-2 2-2h6M5 20q0 2 2 2h5M2 7h5M2 12h5M16 17l5-5 2 2-6 6-3 1Z"
+              /></svg
+            >Notebook</a
+          >
+        </nav>
+        <div class="tools">
+          <button id="libraries" class="bare" aria-label="Libraries">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3h4v18H3ZM10 3h3v18h-3ZM15 5l3-1 5 16-3 1Z" /></svg
+            ><span>Libraries</span>
+          </button>
+          <button id="find" class="bare circle" aria-label="Search">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <dialog id="drawer">
+        <form method="dialog"><button aria-label="Close menu" class="bare">×</button></form>
+        <h2>Libraries</h2>
+        <div id="folders"></div>
+        <div id="scope-links"></div>
+        <hr />
+        <span id="user-name"></span><button id="logout-btn" class="btn btn-ghost">Sign out</button>
+      </dialog>
+      <main id="main">
+        <section id="hearth-view" class="view hidden">
+          <div class="page-head">
+            <h2 class="view-title">Hearth</h2>
+            <form id="home-search" class="search-row">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6" /></svg
+              ><input type="search" aria-label="Search library" placeholder="Title, author, series or tag" />
+            </form>
+            <a href="#/queue" class="bare"
+              ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 5h1M4 12h1M4 19h1M10 5h10M10 12h10M10 19h10" /></svg
+              >Up next</a
+            >
+            <button id="theme" class="bare circle" aria-label="Toggle parchment theme">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 2a10 10 0 0 0 0 20q4 0 2-4t3-4q6 1 5-5Q20 2 12 2ZM7 9h1M12 6h1M16 9h1M6 14h1" />
+              </svg>
+            </button>
+          </div>
+          <div id="hearth-grid"></div>
+          <div id="hearth-empty" class="empty hidden">
+            <span class="empty-glyph" aria-hidden="true">&#10087;</span>
+            <h3 id="hearth-empty-title"></h3>
+            <p id="hearth-empty-text"></p>
+            <a class="btn btn-primary" href="#/library">Browse the Library</a>
+          </div>
+          <section id="arrivals" hidden>
+            <div class="shelf-head">
+              <h3>Recently added</h3>
+              <div>
+                <button id="recent-prev" class="bare" aria-label="Previous books">‹</button
+                ><button id="recent-next" class="bare" aria-label="Next books">›</button>
+              </div>
+            </div>
+            <div id="new-books" class="card-grid"></div>
+          </section>
+          <section id="agenda" hidden>
+            <h3>Book clubs</h3>
+            <div id="picks" class="hearth-grid"></div>
+          </section>
+        </section>
+
+        <section id="library-view" class="view hidden">
+          <div class="page-head">
+            <h2 id="library-heading" class="view-title">Discover</h2>
+            <a href="#/queue" class="btn btn-primary"
+              ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 5h1M4 12h1M4 19h1M10 5h10M10 12h10M10 19h10" /></svg
+              >Up next</a
+            >
+          </div>
+          <div class="search-row">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6" /></svg
+            ><label class="visually-hidden" for="library-search">Search books</label>
+            <input
+              id="library-search"
+              type="search"
+              placeholder="Search titles, authors or tags"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div id="formats">
+            <button value="">All books</button><button value="EPUB">EPUB</button
+            ><button value="AUDIOBOOK">Listen</button><button value="PDF">PDF</button
+            ><button value="CBX">Comics</button>
+          </div>
+          <div id="scope-controls"></div>
+          <p id="library-meta" class="view-sub"></p>
+          <div id="library-grid" class="card-grid"></div>
+          <div id="library-empty" class="empty hidden">
+            <span class="empty-glyph" aria-hidden="true">&#10039;</span>
+            <h3 id="library-empty-title"></h3>
+            <p id="library-empty-text"></p>
+          </div>
+          <div id="library-pager" class="pager hidden">
+            <button id="pager-prev" class="btn btn-ghost btn-small" type="button">Previous</button>
+            <span id="pager-label" class="pager-label"></span>
+            <button id="pager-next" class="btn btn-ghost btn-small" type="button">Next</button>
+          </div>
+        </section>
+
+        <section id="extra-view" class="view hidden">
+          <div class="page-head">
+            <h2 id="extra-heading" class="view-title"></h2>
+            <a class="btn btn-ghost" href="#/library">Discover books</a>
+          </div>
+          <div id="extra-body"></div>
+        </section>
+        <section id="detail-view" class="view hidden">
+          <button id="detail-back" class="btn btn-ghost btn-small btn-back" type="button">
+            &#8592; Back
+          </button>
+          <div id="detail-loading" class="loading-row hidden"><span class="spinner"></span></div>
+          <p id="detail-error" class="empty hidden"></p>
+          <article id="detail-body" class="detail hidden">
+            <div class="detail-cover-wrap">
+              <div id="detail-cover-box" class="cover cover-large">
+                <img alt="" />
+                <span class="cover-fallback" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="detail-info">
+              <h2 id="detail-title" class="detail-title"></h2>
+              <p id="detail-authors" class="detail-authors"></p>
+              <div id="book-reading-state">
+                <label for="book-status">Reading status</label>
+                <select id="book-status">
+                  <option value="unread">Unread</option>
+                  <option value="want_to_read">Want to read</option>
+                  <option value="reading">Reading</option>
+                  <option value="on_hold">On hold</option>
+                  <option value="rereading">Rereading</option>
+                  <option value="read">Finished</option>
+                  <option value="skimmed">Skimmed</option>
+                  <option value="abandoned">Abandoned</option>
+                </select>
+                <label for="book-rating">My rating</label>
+                <select id="book-rating">
+                  <option value="">Unrated</option>
+                </select>
+              </div>
+              <div id="detail-actions">
+                <a id="open-epub" class="btn btn-primary" hidden>Read</a>
+                <button id="save-next" class="btn btn-ghost">Add to Up next</button
+                ><button class="bare" id="write-note">My notebook</button>
+              </div>
+
+              <section id="listen-section" class="listen hidden">
+                <h3 class="section-label">Audiobook</h3>
+                <p id="listen-meta" class="listen-meta"></p>
+                <p id="listen-note" class="listen-note hidden"></p>
+                <button id="listen-play" class="btn btn-primary" type="button"></button>
+              </section>
+
+              <section id="files-section" class="files hidden">
+                <h3 class="section-label">Downloads</h3>
+                <ul id="detail-files" class="file-list"></ul>
+              </section>
+
+              <section class="description">
+                <h3 class="section-label">Synopsis</h3>
+                <p id="detail-description" class="description-text"></p>
+              </section>
+            </div>
+          </article>
+        </section>
+        <dialog id="note-editor">
+          <form id="note-form">
+            <h2>My notebook</h2>
+            <label id="note-title" for="note-value"></label>
+            <textarea id="note-value" maxlength="16000" rows="8"></textarea>
+            <p id="note-error" role="alert"></p>
+            <button type="button" id="note-cancel" class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-primary" id="note-save">Save note</button>
+          </form>
+        </dialog>
+        <section id="club-view" class="view hidden">
+          <a href="#/hearth" class="btn btn-ghost btn-small">&#8592; Hearth</a>
+          <h2 class="view-title" id="room-name"></h2>
+          <div id="room-status" role="status"></div>
+          <details>
+            <summary>Invitations and nominations</summary>
+            <div id="room-actions"></div>
+          </details>
+          <section id="discussion" hidden>
+            <a id="pick-title"></a>
+            <p class="view-sub" id="meeting"></p>
+            <label for="progress">Show discussions through</label>
+            <select id="progress">
+              <option value="0">The beginning</option>
+              <option value="25">25%</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="100">The end</option>
+            </select>
+            <form id="post">
+              <label for="comment" id="comment-label"></label>
+              <textarea id="comment" maxlength="4000" rows="3" required></textarea>
+              <button type="submit" class="btn btn-primary">Post to club</button>
+            </form>
+            <div id="posts"></div>
+          </section>
+        </section>
+        <section id="reader-view" class="view hidden" aria-label="EPUB reader">
+          <div class="reader-toolbar">
+            <a id="reader-close" class="btn btn-ghost" href="#/hearth" aria-label="Close reader">← Library</a>
+            <h2 id="reader-title"></h2>
+            <select id="reader-contents" aria-label="Contents" disabled></select>
+            <div id="reader-marks-tools"></div>
+          </div>
+          <div id="reader-status" role="status"></div>
+          <div id="reader-marks-selection" hidden></div>
+          <div id="reader-frame"></div>
+          <div class="reader-nav">
+            <button id="reader-prev" class="btn btn-ghost" disabled>Previous</button>
+            <span id="reader-percent"></span>
+            <button id="reader-next" class="btn btn-primary" disabled>Next</button>
+          </div>
+        </section>
+      </main>
+
+      <div id="player" class="player hidden" role="region" aria-label="Audio player">
+        <div id="player-conflict" class="player-conflict hidden">
+          <span id="player-conflict-text"></span>
+          <button id="conflict-jump" class="btn btn-primary btn-small" type="button">Jump there</button>
+          <button id="conflict-stay" class="btn btn-ghost btn-small" type="button">Stay here</button>
+        </div>
+        <div class="player-main">
+          <img id="player-cover" class="player-cover" alt="" />
+          <div class="player-titles">
+            <p id="player-title" class="player-title"></p>
+            <p id="player-part" class="player-part"></p>
+          </div>
+          <div class="player-controls">
+            <button id="player-back" class="btn-icon" type="button" aria-label="Back 15 seconds">-15</button>
+            <button id="player-toggle" class="btn-icon btn-toggle" type="button" aria-label="Play">
+              <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.3v13.4L19 12z" />
+              </svg>
+              <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />
+              </svg>
+            </button>
+            <button id="player-fwd" class="btn-icon" type="button" aria-label="Forward 30 seconds">
+              +30
+            </button>
+          </div>
+          <div class="player-seek">
+            <span id="player-pos" class="time">0:00</span>
+            <input id="player-slider" type="range" min="0" max="0" value="0" step="1000" aria-label="Seek" />
+            <span id="player-total" class="time">0:00</span>
+          </div>
+          <button id="player-close" class="btn-icon" type="button" aria-label="Close player">&#10005;</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <template id="tpl-hearth-card"
+      ><article class="feature">
+        <a class="cover"><img alt="" /><span class="cover-fallback" aria-hidden="true"></span></a>
+        <div class="hero-copy">
+          <div class="kicker">Continue reading</div>
+          <h3 class="book-title"></h3>
+          <span class="byline"></span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary act-open"
+            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14" /></svg
+            ><span></span><strong></strong
+          ></a>
+          <button class="btn btn-ghost act-resume">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 17v-5a9 9 0 0 1 18 0v5M3 14q0-2 2-2h3v8H5q-2 0-2-2ZM21 14q0-2-2-2h-3v8h3q2 0 2-2Z"
+              /></svg
+            >Listen<strong></strong>
+          </button>
+        </div>
+        <a class="bare share" href="#/clubs"
+          ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M15 21v-3q0-4-7-4t-7 4v3M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM16 3q6 4 0 8M18 14q5 0 5 7" />
+          </svg>
+          Read with a club</a
+        >
+      </article></template
+    >
+    <template id="tpl-book-card">
+      <article class="book-card" tabindex="0" role="button">
+        <div class="cover">
+          <img alt="" loading="lazy" />
+          <span class="cover-fallback" aria-hidden="true"></span>
+        </div>
+        <h3 class="book-title"></h3>
+        <p class="book-authors"></p>
+        <div class="badges"></div>
+      </article>
+    </template>
+
+    <template id="tpl-file-row">
+      <li class="file-row">
+        <span class="badge badge-format"></span>
+        <span class="file-name"></span>
+        <a class="btn btn-ghost btn-small act-download" download>Download</a>
+      </li>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "enve-library",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:reader": "node tools/build-reader.mjs",
+    "prestart": "npm run build:reader"
+  },
+  "devDependencies": {
+    "@readium/navigator": "2.19.0",
+    "@readium/shared": "2.11.0",
+    "esbuild": "0.25.12"
+  }
+}

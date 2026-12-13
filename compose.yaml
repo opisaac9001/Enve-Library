@@ -1,0 +1,20 @@
+services:
+  library:
+    build: .
+    environment:
+      GRIMMORY_URL: ${GRIMMORY_URL:-http://host.docker.internal:6060}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8090}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - library-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/api/v1/enve').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  library-data:

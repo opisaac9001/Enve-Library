@@ -1,0 +1,100 @@
+#scope-controls,
+.selected-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#scope-controls {
+  margin: 8px 0;
+}
+
+.tag-picker {
+  position: relative;
+  margin: 0;
+}
+
+.tag-picker summary {
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.tag-picker input,
+.scope-dialog input {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.tag-picker input {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 5px);
+  inline-size: min(275px, 83vw);
+}
+
+.tag-results {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + 46px);
+  inline-size: min(275px, 83vw);
+  max-block-size: min(300px, 50vh);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.tag-results p {
+  padding: 6px;
+}
+
+.tag-choice {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  text-align: start;
+}
+
+.tag-choice:hover,
+.tag-choice:focus-visible {
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.scope-rule-summary,
+.scope-feedback {
+  color: var(--text-dim);
+}
+
+.scope-dialog label,
+.scope-dialog input,
+#scope-links a {
+  display: block;
+}
+
+.scope-dialog input {
+  inline-size: 100%;
+  margin: 6px 0 12px;
+}
+
+.scope-dialog button {
+  margin: 6px 8px 0 0;
+}
+
+#scope-links:not(:empty) {
+  margin-top: 18px;
+}
+
+#scope-links a {
+  padding: 8px 0;
+}

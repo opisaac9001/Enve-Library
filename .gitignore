@@ -1,0 +1,9 @@
+/data/
+.env
+*.sqlite*
+.DS_Store
+node_modules/
+**/.gradle/
+/vendor/grimmory/backend/build/
+
+/web/generated/

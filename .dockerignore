@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!tools/
+!server.mjs
+!README.md
+!LICENSE
+!lib/
+!web/
+web/generated/
+!vendor/
+vendor/grimmory/backend/

@@ -1,0 +1,217 @@
+package org.booklore.service.metadata.writer;
+
+import org.booklore.model.entity.*;
+
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+public class MetadataCopyHelper {
+
+    private final BookMetadataEntity metadata;
+
+    public MetadataCopyHelper(BookMetadataEntity metadata) {
+        this.metadata = metadata;
+    }
+
+    public void copyTitle(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getTitle() != null) consumer.accept(metadata.getTitle());
+    }
+
+    public void copySubtitle(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getSubtitle() != null) consumer.accept(metadata.getSubtitle());
+    }
+
+    public void copyPublisher(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getPublisher() != null) consumer.accept(metadata.getPublisher());
+    }
+
+    public void copyPublishedDate(boolean clear, Consumer<LocalDate> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getPublishedDate() != null) consumer.accept(metadata.getPublishedDate());
+    }
+
+    public void copyDescription(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getDescription() != null) consumer.accept(metadata.getDescription());
+    }
+
+    public void copySeriesName(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getSeriesName() != null) consumer.accept(metadata.getSeriesName());
+    }
+
+    public void copySeriesNumber(boolean clear, Consumer<Float> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getSeriesNumber() != null) consumer.accept(metadata.getSeriesNumber());
+    }
+
+    public void copySeriesTotal(boolean clear, Consumer<Integer> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getSeriesTotal() != null) consumer.accept(metadata.getSeriesTotal());
+    }
+
+    public void copyIsbn13(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getIsbn13() != null) consumer.accept(metadata.getIsbn13());
+    }
+
+    public void copyIsbn10(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getIsbn10() != null) consumer.accept(metadata.getIsbn10());
+    }
+
+    public void copyAsin(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getAsin() != null) consumer.accept(metadata.getAsin());
+    }
+
+    public void copyPageCount(boolean clear, Consumer<Integer> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getPageCount() != null) consumer.accept(metadata.getPageCount());
+    }
+
+    public void copyLanguage(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getLanguage() != null) consumer.accept(metadata.getLanguage());
+    }
+
+    public void copyGoodreadsId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getGoodreadsId() != null) consumer.accept(metadata.getGoodreadsId());
+    }
+
+    public void copyOpenlibraryId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getOpenlibraryId() != null) consumer.accept(metadata.getOpenlibraryId());
+    }
+
+    public void copyComicvineId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getComicvineId() != null) consumer.accept(metadata.getComicvineId());
+    }
+
+    public void copyHardcoverId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getHardcoverId() != null) consumer.accept(metadata.getHardcoverId());
+    }
+
+    public void copyHardcoverBookId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getHardcoverBookId() != null) consumer.accept(metadata.getHardcoverBookId());
+    }
+
+    public void copyGoogleId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getGoogleId() != null) consumer.accept(metadata.getGoogleId());
+    }
+
+
+
+    public void copyLubimyczytacId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getLubimyczytacId() != null) consumer.accept(metadata.getLubimyczytacId());
+    }
+
+    public void copyRanobedbId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getRanobedbId() != null) consumer.accept(metadata.getRanobedbId());
+    }
+
+    public void copyApplebooksId(boolean clear, Consumer<String> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getApplebooksId() != null) consumer.accept(metadata.getApplebooksId());
+    }
+
+    public void copyAuthors(boolean clear, Consumer<Set<String>> consumer) {
+        if (clear) {
+            consumer.accept(Set.of());
+        } else if (metadata.getAuthors() != null) {
+            Set<String> names = metadata.getAuthors().stream()
+                    .map(AuthorEntity::getName)
+                    .filter(n -> n != null && !n.isBlank())
+                    .collect(Collectors.toSet());
+            consumer.accept(names);
+        }
+    }
+
+    public void copyCategories(boolean clear, Consumer<Set<String>> consumer) {
+        if (clear) {
+            consumer.accept(Set.of());
+        } else if (metadata.getCategories() != null) {
+            Set<String> cats = metadata.getCategories().stream()
+                    .map(CategoryEntity::getName)
+                    .filter(n -> n != null && !n.isBlank())
+                    .collect(Collectors.toSet());
+            consumer.accept(cats);
+        }
+    }
+
+    public void copyMoods(boolean clear, Consumer<Set<String>> consumer) {
+        if (clear) {
+            consumer.accept(Set.of());
+        } else if (metadata.getMoods() != null) {
+            Set<String> moods = metadata.getMoods().stream()
+                    .map(MoodEntity::getName)
+                    .filter(n -> n != null && !n.isBlank())
+                    .collect(Collectors.toSet());
+            consumer.accept(moods);
+        }
+    }
+
+    public void copyTags(boolean clear, Consumer<Set<String>> consumer) {
+        if (clear) {
+            consumer.accept(Set.of());
+        } else if (metadata.getTags() != null) {
+            Set<String> tags = metadata.getTags().stream()
+                    .map(TagEntity::getName)
+                    .filter(n -> n != null && !n.isBlank())
+                    .collect(Collectors.toSet());
+            consumer.accept(tags);
+        }
+    }
+
+    public void copyRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) {
+            consumer.accept(null);
+        } else if (metadata.getRating() != null) {
+            consumer.accept(metadata.getRating());
+        }
+    }
+
+    public void copyAmazonRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getAmazonRating() != null) consumer.accept(metadata.getAmazonRating());
+    }
+
+    public void copyGoodreadsRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getGoodreadsRating() != null) consumer.accept(metadata.getGoodreadsRating());
+    }
+
+    public void copyHardcoverRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getHardcoverRating() != null) consumer.accept(metadata.getHardcoverRating());
+    }
+
+
+
+    public void copyLubimyczytacRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getLubimyczytacRating() != null) consumer.accept(metadata.getLubimyczytacRating());
+    }
+
+    public void copyRanobedbRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getRanobedbRating() != null) consumer.accept(metadata.getRanobedbRating());
+    }
+
+    public void copyApplebooksRating(boolean clear, Consumer<Double> consumer) {
+        if (clear) consumer.accept(null);
+        else if (metadata.getApplebooksRating() != null) consumer.accept(metadata.getApplebooksRating());
+    }
+}
