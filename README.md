@@ -4,17 +4,41 @@
 
 [Enve Book Player for iOS](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Android](https://play.google.com/store/apps/details?id=com.enve.app) · [Player guides](https://envemedia.com/docs/) · [Enve Media](https://envemedia.com/) · [Buy me a coffee](https://buymeacoffee.com/envebookplayer)
 
-A self-hosted catalog, audiobook player and book club service for Enve Book Player. Point the web interface and both mobile apps at one Enve Library address. A reader can open a book on a phone, listen in the browser and return to the same page on a tablet.
+A self-hosted home for ebooks, audiobooks and book clubs. Connect Enve Book Player and the browser to one Enve Library address. Each reader has their own queue, reading positions, bookmarks and notes.
 
-**Development preview.** Use a separate test database. This tree runs independently with a configured Grimmory server. It contains no database importer for a previous installation.
+[Run locally](#run-locally) · [What works on main](#what-works) · [Player API](#player-contract) · [Credits and licenses](#source-and-licenses)
+
+**Installing from `main`?** This development build requires a running Grimmory server for accounts, catalog access and media. Use a separate test database. There is no automatic import from an older installation.
 
 ## Reading Room
 
-Hearth keeps the current book, other active reads and recent additions together. Choose the palette button beside Up next to switch between the warm dark theme and light parchment. On phones the player sits above the Hearth, Discover, Listen, Clubs and Notebook tabs.
+The gallery previews the **standalone build in development**. It manages its own accounts, catalog and media. The standalone server and some of the tools pictured here are still awaiting release on `main`.
 
-[Hearth](screenshots/Hearth.png) · [Phone](screenshots/Mobile.png) · [Parchment](screenshots/Light.png) · [Discover](screenshots/Library.png) · [Playback](screenshots/Player.png)
+![Hearth with Dracula by Bram Stoker, four other books in progress, a reading goal and a week of activity](screenshots/Hearth.png)
 
-![Hearth with separate ebook and listening progress in a sample catalog](screenshots/Hearth.png)
+The gallery follows a demo reader through a real collection. Open *Dracula* in Readium or pick up the LibriVox dramatization of *Alice in Wonderland*. The test server also indexed 29,998 Project Gutenberg editions from a read-only folder. The demo account supplies the progress, ratings and goals. The phone screenshots show the responsive web interface.
+
+| View | Desktop | Phone |
+| --- | --- | --- |
+| Hearth | [Continue reading](screenshots/Hearth.png) · [Parchment](screenshots/Light.png) | [Continue listening](screenshots/Mobile.png) · [Parchment](screenshots/HearthParchmentPhone.png) |
+| Discover | [Browse covers](screenshots/Library.png) | [Browse covers](screenshots/DiscoverPhone.png) |
+| Large library | [Project Gutenberg](screenshots/Gutenberg.png) | [Sherlock Holmes search](screenshots/GutenbergSearchPhone.png) |
+| Audiobook | [Alice in Wonderland](screenshots/Player.png) | [Player controls](screenshots/PlayerPhone.png) |
+| Readium | [Dracula](screenshots/Reader.png) | [Dark](screenshots/ReaderPhone.png) · [Parchment](screenshots/ReaderParchment.png) |
+| Catalog table | [Browse editions](screenshots/CatalogTable.png) | [Browse editions](screenshots/CatalogTablePhone.png) |
+| Chapter editor | [Edit chapters](screenshots/AudiobookChapters.png) | [Edit chapters](screenshots/AudiobookChaptersPhone.png) |
+| Cover editor | [Manage covers](screenshots/NativeCover.png) | [Manage covers](screenshots/NativeCoverPhone.png) |
+| Listening history | [Listening activity](screenshots/ListeningHistory.png) | [Listening activity](screenshots/ListeningHistoryPhone.png) |
+
+<p>
+  <a href="screenshots/Mobile.png"><img src="screenshots/Mobile.png" width="242" alt="Continue listening to Alice in Wonderland from Hearth" /></a>
+  <a href="screenshots/DiscoverPhone.png"><img src="screenshots/DiscoverPhone.png" width="242" alt="Discover showing Alice in Wonderland and Moby Dick" /></a>
+  <a href="screenshots/ReaderParchment.png"><img src="screenshots/ReaderParchment.png" width="242" alt="Dracula, chapter XII in Readium with the parchment theme" /></a>
+</p>
+
+## Reading with Enve
+
+Hearth keeps the current book, other active reads and recent additions together. Choose the palette button beside Up next to switch between the warm dark theme and light parchment.
 
 ### EPUB reader
 
@@ -65,7 +89,6 @@ For a phone, use a trusted HTTPS reverse proxy with a dedicated origin, forward 
 - **Reading** stores Readium locators for EPUBs and page numbers for fixed-page formats. Open reflowable or fixed-layout EPUBs in the browser or in Enve Book Player. The browser keeps reading positions in sync across sessions.
 - **Audio** streams one or more tracks, supports byte ranges and reports conflicts between devices. The browser requires a codec it can play.
 - **Clubs** use the library session. Mobile routes handle invitations, voting, book selection, meetings, attendance, discussions and archives. In the browser, create a club, invite a reader, vote, start a read, set a checkpoint and post to a discussion.
-
 - **Up next and Notebook** keep a private ordered queue and personal notes for each account. The web editor checks the note revision before saving so an older draft cannot silently overwrite a newer edit.
 
 The browser ebook reader uses Readium as its only renderer. Enve stores smart shelves, personal ratings and reading statuses in its own database. Grimmory currently supplies accounts, access rules, catalog metadata, scanning, cover images, book files, collections and audio track information. Enve owns the mobile API, its own user interface, sessions, reading history, positions, bookmarks, annotations and club data. Enve progress lives in the Enve database. It is not mirrored into Grimmory's own reader.
@@ -103,7 +126,6 @@ Enve Library is distributed under the [GNU AGPL v3](LICENSE). Keep the correspon
 
 - Grimmory 3.6.0, based on revision `9b7772ce139f526640edd8cfd61bc5fe3b2c45f9`. Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors. [License](vendor/grimmory/LICENSE) · [Notice](vendor/grimmory/NOTICE) · [Enve changes](vendor/grimmory/ENVE-MODIFICATIONS.md)
 - Enve Book Club, based on revision `3e5a99c18788bce3f5a85ae732e6082f651fae5d`. Copyright 2026 Isaac Lamb. The shared HTTP helpers provide input validation, invitation codes and filtering. [License](vendor/club/LICENSE) · [Notice](vendor/club/NOTICE.md) · [Third-party notes](vendor/club/THIRD_PARTY_NOTICES.md)
-
 - Readium TypeScript Toolkit. [License and source notes](vendor/readium/NOTICE.md)
 
 <small>Powered by Grimmory, Enve Book Club, Enve Book Player, Readium, Node.js and SQLite.</small>
