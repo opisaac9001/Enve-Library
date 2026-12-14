@@ -9,12 +9,24 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
+    "build:archives": "sh tools/build-archives.sh",
     "build:reader": "node tools/build-reader.mjs",
     "prestart": "npm run build:reader"
   },
   "devDependencies": {
     "@readium/navigator": "2.19.0",
     "@readium/shared": "2.11.0",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "pdfjs-dist": "6.5.438"
+  },
+  "dependencies": {
+    "croner": "11.1.0",
+    "kepubify": "5.1.0",
+    "nodemailer": "10.6.7",
+    "openid-client": "6.9.1",
+    "parse5": "8.0.0",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
   }
 }

@@ -1,3 +1,6 @@
+import { clubLists } from './club-lists.js'
+import { highlights, notebookRoute, notebookSwitch } from './highlights.js'
+
 export function shelves({
   $,
   apiJson,
@@ -11,8 +14,12 @@ export function shelves({
   parseHash,
   syncShelfButtons,
   renderSmartDrawer,
+  listening,
+  shows,
 }) {
   let revision = 0
+  const highlightList = highlights({ api, apiJson, jsonBody, state, toast })
+  const readingLists = clubLists({ apiJson, jsonBody, state })
   const titles = { queue: 'Up next', listen: 'Listen', notebook: 'Notebook', clubs: 'Book Clubs' }
   const mutate = async (path, method, data) => {
     const response = await api(path, { method, ...(data && jsonBody(data)) })
@@ -93,9 +100,23 @@ export function shelves({
     $('#extra-heading').textContent = titles[section]
     body.replaceChildren()
     const stale = () => user !== state.user || parseHash().section !== section || seq !== revision
+    if (section === 'listen' && parseHash().podcasts) {
+      $('#extra-heading').textContent = 'Podcasts'
+      if (user.canUsePodcasts) return shows.open(body)
+      body.textContent = 'Podcasts require download permission.'
+      return
+    }
+    if (section === 'listen' && parseHash().history) {
+      $('#extra-heading').textContent = 'Listening history'
+      return listening.render(body, () => stale() || !parseHash().history)
+    }
+    const notebook = section === 'notebook' ? notebookRoute() : null
+    const lead = section === 'notebook' ? [notebookSwitch(Boolean(notebook))] : []
+    body.append(...lead)
+    if (notebook) return highlightList.render(body, stale, notebook.trash)
     try {
       if (section === 'clubs') {
-        const list = await apiJson('/clubs')
+        const [list, agenda] = await Promise.all([apiJson('/clubs'), apiJson('/clubs/agenda')])
         if (stale()) return
         const form = document.createElement('form')
         const field = document.createElement('input')
@@ -108,6 +129,8 @@ export function shelves({
         form.append(field, create, join)
         form.onsubmit = async (event) => {
           event.preventDefault()
+          if (create.disabled) return
+          create.disabled = join.disabled = true
           const invite = event.submitter === join
           try {
             const entry = await apiJson(invite ? '/clubs/join' : '/clubs', {
@@ -116,24 +139,71 @@ export function shelves({
             })
             if (!stale()) location.hash = '#/club/' + entry.id
           } catch {
-            toast(invite ? 'Check your invitation code.' : 'Could not create the club.')
+            if (!stale()) toast(invite ? 'Check your invitation code.' : 'Could not create the club.')
+          } finally {
+            create.disabled = join.disabled = false
           }
         }
         body.append(form)
+        const reads = new Map(agenda.map(read => [read.clubId, read]))
+        const scheduled = agenda.filter(read => read.startsAt || read.finishBy)
+        if (scheduled.length) {
+          const heading = document.createElement('h3')
+          heading.textContent = 'Agenda'
+          body.append(heading)
+          const events = scheduled.flatMap(read => {
+            const club = list.find(item => item.id === read.clubId)
+            if (!club) return []
+            const events = []
+            if (read.startsAt) events.push({ date: read.startsAt, label: 'Meeting · ' + read.checkpoint + '%' })
+            if (read.finishBy) events.push({ date: read.finishBy, label: 'Finish by' })
+            return events.map(event => ({ ...event, club, title: read.title }))
+          })
+          for (const event of events.sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) {
+            const row = link(event.label + ' · ' + new Date(event.date).toLocaleString(), '#/club/' + event.club.id)
+            row.className = 'room-event'
+            const title = document.createElement('strong')
+            title.textContent = event.title + ' · ' + event.club.name
+            row.append(title)
+            body.append(row)
+          }
+        }
+        const heading = document.createElement('h3')
+        heading.textContent = list.length ? 'My clubs' : 'Create a club or join with a club invitation.'
+        body.append(heading)
         for (const club of list) {
-          const row = link(club.name, '#/club/' + club.id)
+          const row = link(club.name + (club.host ? ' · Host' : ''), '#/club/' + club.id)
           row.className = 'pick'
+          const read = reads.get(club.id)
+          if (read) {
+            const title = document.createElement('strong')
+            title.textContent = read.title
+            row.append(title)
+          }
           body.append(row)
         }
+        const tools = readingLists.panel(list, stale)
+        if (tools) body.append(tools)
         return
       }
       if (section === 'listen') {
+        const history = link('Listening history', '#/listen/history')
+        history.className = 'btn btn-small btn-ghost'
+        const actions = document.createElement('div')
+        actions.className = 'listen-actions'
+        actions.append(history)
+        if (user.canUsePodcasts) {
+          const podcasts = link('Podcasts', '#/listen/podcasts')
+          podcasts.className = 'btn btn-small btn-ghost'
+          actions.append(podcasts)
+        }
+        lead.push(actions)
         const [week, hearth, recent] = await Promise.all([
-          apiJson('/enve/listening-week?offsetMinutes=' + new Date().getTimezoneOffset()),
+          apiJson('/enve/listening-week?timeZone=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)),
           apiJson('/enve/hearth'),
           apiJson('/books/query', {
             method: 'POST',
-            ...jsonBody({ pagination: { page: 0, size: 18 }, format: 'AUDIOBOOK' }),
+            ...jsonBody({ groupEditions: true, pagination: { page: 0, size: 18 }, format: 'AUDIOBOOK' }),
           }),
         ])
         if (stale()) return
@@ -162,7 +232,7 @@ export function shelves({
           bar.append(fill, day)
           chart.append(bar)
         }
-        panel.append(label, heading, chart)
+        panel.append(label, heading, chart, actions)
         top.append(panel)
         body.append(top)
         for (const book of books.slice(1)) body.append(buildHearthCard(book, true))
@@ -177,10 +247,11 @@ export function shelves({
       const result = await apiJson('/enve/' + section + '?offset=' + offset)
       if (stale()) return
       if (!result.books.length)
-        body.textContent =
+        body.append(
           section === 'queue'
             ? 'Add a book from its details to read it next.'
-            : 'Select My notebook on a book to write your first note.'
+            : 'Select My notebook on a book to write your first note.',
+        )
       for (const [i, book] of result.books.entries()) {
         const row = document.createElement('article')
         row.className = 'saved-row'
@@ -207,7 +278,7 @@ export function shelves({
       if (offset) body.append(button('Previous', () => showShelf(section, offset - 50)))
       if (result.hasMore) body.append(button('Next', () => showShelf(section, offset + 50)))
     } catch {
-      if (!stale()) body.textContent = 'Could not load this shelf. Please try again.'
+      if (!stale()) body.replaceChildren(...lead, 'Could not load this shelf. Please try again.')
     }
   }
   async function openMenu() {
@@ -261,62 +332,5 @@ export function shelves({
     $('#recent-' + name).onclick = () =>
       shelf.scrollBy({ left: sign * shelf.clientWidth, behavior: 'smooth' })
   }
-  function clubActions(room, reload) {
-    const actions = $('#room-actions')
-    actions.replaceChildren()
-    const post = async (action, fields) => {
-      const result = await mutate('/clubs/' + room.id + '/' + action, 'POST', fields)
-      if (action === 'invite') return result.json()
-      if (parseHash().id === String(room.id)) await reload(String(room.id))
-    }
-    if (room.host) {
-      const invitation = document.createElement('output')
-      actions.append(
-        button('Create invitation', async () => {
-          const { code } = await post('invite', {})
-          invitation.textContent = 'One use · ' + code
-        }),
-        invitation,
-      )
-      if (room.current)
-        actions.append(
-          button('Finish read', async () => {
-            if (confirm('Finish this read and archive its discussion?'))
-              await post('finish', { pickId: room.current.id })
-          }),
-        )
-    }
-    const search = document.createElement('input')
-    search.type = 'search'
-    search.placeholder = 'Find a book to nominate'
-    search.setAttribute('aria-label', search.placeholder)
-    const results = document.createElement('div')
-    const find = button('Search', async () => {
-      if (!search.value.trim()) return
-      const hits = await apiJson('/books/search?limit=10&q=' + encodeURIComponent(search.value.trim()))
-      results.replaceChildren(
-        ...hits.map((hit) => button('Nominate ' + hit.title, () => post('nominate', { bookId: hit.id }))),
-      )
-      if (!hits.length) results.textContent = 'No matches'
-    })
-    search.onkeydown = (e) => {
-      if (e.key === 'Enter') find.click()
-    }
-    actions.append(search, find, results)
-    for (const candidate of room.ballot) {
-      const line = document.createElement('div')
-      line.append(
-        candidate.title,
-        button((candidate.mine ? 'Undo vote' : 'Vote') + ' · ' + candidate.votes, () =>
-          post('vote', { pickId: candidate.id }),
-        ),
-      )
-      if (room.host && !room.current && !room.restricted)
-        line.append(
-          button('Start reading', () => post('start', { pickId: candidate.id, expectedCurrentPickId: null })),
-        )
-      actions.append(line)
-    }
-  }
-  return { showShelf, mutate, editNote, clubActions }
+  return { showShelf, mutate, editNote }
 }

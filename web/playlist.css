@@ -1,0 +1,126 @@
+.playlist {
+  overflow: auto;
+}
+.playlist [hidden] {
+  display: none;
+}
+.playlist .admin-heading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.playlist-heading-actions {
+  display: flex;
+  gap: 8px;
+}
+.playlist-status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--text-dim);
+}
+.playlist-status:empty {
+  margin: 0;
+  min-height: 12px;
+}
+.playlist-status[data-tone='error'] {
+  color: var(--danger);
+}
+.playlist fieldset.playlist-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.playlist-summary {
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.playlist-hint,
+.playlist-empty {
+  margin: 0;
+  color: var(--text-dim);
+}
+.playlist-move {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.playlist-move-field {
+  display: grid;
+  gap: 6px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.playlist-move-field input {
+  width: min(160px, 100%);
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.playlist-items {
+  margin: 0;
+}
+.playlist-items li {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.playlist-position {
+  flex: 0 0 3.5ch;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.playlist-meta {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.playlist-meta a {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.playlist-meta a:hover,
+.playlist-meta a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.playlist-meta small {
+  color: var(--text-faint);
+}
+.playlist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.playlist-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-dim);
+}
+@media (max-width: 520px) {
+  .playlist-items li {
+    flex-wrap: wrap;
+  }
+  .playlist-meta {
+    flex-basis: calc(100% - 3.5ch - 12px);
+  }
+  .playlist-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-inline-start: calc(3.5ch + 12px);
+  }
+  .playlist-actions .btn,
+  .playlist-pager .btn {
+    min-height: 44px;
+  }
+}

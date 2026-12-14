@@ -1,0 +1,107 @@
+#sso-connection {
+  width: min(480px, calc(100vw - 28px));
+  max-height: calc(100dvh - 36px);
+  padding: clamp(16px, 4vw, 26px);
+}
+#sso-connection .sso-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#sso-connection h2 {
+  margin: 0;
+}
+#sso-connection h2:focus {
+  outline: none;
+}
+.sso-error,
+.sso-status {
+  margin: 0 0 12px;
+}
+.sso-error:empty,
+.sso-status:empty {
+  margin: 0;
+}
+.sso-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.sso-status {
+  color: var(--text-dim);
+}
+.sso-body,
+.sso-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sso-body p {
+  margin: 0;
+}
+.sso-hint {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.sso-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.sso-facts dt {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.sso-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sso-form label {
+  font-weight: 600;
+}
+.sso-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg);
+}
+#sso-connection .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sso-danger {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: transparent;
+}
+.sso-danger:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+@media (max-width: 480px) {
+  .sso-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .sso-facts dd + dt {
+    margin-top: 8px;
+  }
+  #sso-connection .dialog-actions .btn {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+}

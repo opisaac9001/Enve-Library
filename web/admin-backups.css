@@ -1,0 +1,228 @@
+#admin-backups {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+#admin-backups[hidden],
+.backups-job[hidden],
+.backups-job progress[hidden] {
+  display: none;
+}
+#admin-backups h3:focus {
+  outline: none;
+}
+#admin-backups h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.backups-hint,
+.backups-next,
+.backups-schedule small,
+.backups-restore p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.backups-hint:empty,
+.backups-status:empty,
+.backups-schedule small:empty,
+.backups-job small:empty {
+  display: none;
+}
+.backups-status {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.backups-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.backups-notice code,
+.backups-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.backups-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.backups-job[data-state='failed'] {
+  border-left-color: var(--danger);
+}
+.backups-job[data-state='cancelled'] {
+  border-left-color: var(--text-faint);
+}
+.backups-job-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.backups-job small {
+  color: var(--text-dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.backups-job[data-state='failed'] :is(strong, .backups-job-message) {
+  color: var(--danger);
+}
+.backups-job progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+
+.backups-schedule {
+  display: grid;
+  gap: 10px;
+  padding: 12px clamp(12px, 3vw, 16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.backups-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.backups-check input {
+  accent-color: var(--accent);
+}
+.backups-schedule-fields {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.backups-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.backups-field label {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+.backups-schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.backups-next {
+  flex: 1 1 16em;
+}
+
+.backups-snapshots {
+  display: grid;
+  gap: 8px;
+}
+.backups-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.backups-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.backups-item:first-child {
+  border-top: 1px solid var(--line);
+}
+.backups-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.backups-item-head strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+.backups-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.backups-tag[data-tone='good'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.backups-tag[data-tone='warn'] {
+  border-style: dashed;
+  color: var(--text);
+}
+.backups-item small {
+  color: var(--text-dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.backups-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.backups-id {
+  flex: 1 1 22em;
+  min-width: 0;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.backups-restore summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.backups-restore p {
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .backups-job {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .backups-id {
+    flex-basis: 100%;
+  }
+  #admin-backups .btn {
+    min-height: 44px;
+  }
+  .backups-item-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 690px) {
+  .admin-tabs:has(#admin-backups-tab:not([hidden])) .btn {
+    padding-inline: 13px;
+  }
+}

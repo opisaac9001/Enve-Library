@@ -1,0 +1,349 @@
+.club-manage {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  font-family: var(--font-sans);
+}
+.club-members,
+.club-invite,
+.club-meeting {
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.club-meeting {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  font-family: var(--font-sans);
+}
+.club-invite h3,
+.club-meeting h3 {
+  margin: 0;
+  color: var(--text);
+  font: 600 17px var(--font-serif);
+  letter-spacing: 0;
+}
+.club-hint {
+  margin: 6px 0 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.club-hint:empty,
+.club-error:empty {
+  display: none;
+}
+.club-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.club-members > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: 600 17px var(--font-serif);
+  list-style: none;
+}
+.club-members > summary::-webkit-details-marker {
+  display: none;
+}
+.club-members > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 3px auto;
+  border: solid var(--text-faint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.club-members[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+.club-summary-count {
+  color: var(--text-faint);
+  font: 500 13px var(--font-sans);
+}
+.club-member-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.club-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.club-member-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.club-members > .btn {
+  margin-top: 8px;
+}
+
+.club-confirm-slot:has(.club-confirm) {
+  flex-basis: 100%;
+}
+.club-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.club-confirm p {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.btn.club-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn.club-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--ink-on-accent);
+}
+
+.club-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.club-invite-text {
+  flex: 1 1 240px;
+}
+.club-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 10px;
+}
+.club-code {
+  padding: 6px 12px;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: 600 18px var(--font-mono);
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.club-leave {
+  margin: 0;
+  padding: 0 4px;
+}
+
+.club-meeting-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.club-finish,
+.club-going {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.club-meeting-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+}
+.club-date {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  padding: 7px 0 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  line-height: 1;
+}
+.club-date-month {
+  color: var(--accent);
+  font: 700 11px var(--font-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.club-date-day {
+  margin-top: 4px;
+  color: var(--text);
+  font: 600 26px var(--font-serif);
+}
+.club-meeting-info {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.club-meeting-info p {
+  margin: 0;
+}
+.club-when {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.club-relative,
+.club-goal span {
+  color: var(--text-faint);
+  font-weight: 500;
+}
+.club-relative::before,
+.club-goal span::before {
+  content: ' · ';
+}
+.club-goal {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.club-track {
+  position: relative;
+  height: 4px;
+  margin: 4px 0 2px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+.club-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--club-progress);
+  border-radius: inherit;
+  background: var(--accent);
+}
+.club-track b {
+  position: absolute;
+  top: -4px;
+  left: var(--club-goal);
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+}
+.btn.club-rsvp[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--accent-grad);
+  color: var(--ink-on-accent);
+}
+.btn.club-rsvp[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--ink-on-accent);
+}
+.club-rsvp[aria-pressed='true']::before {
+  content: '✓';
+}
+.club-empty {
+  margin: 0;
+  color: var(--text-dim);
+  font: italic 15px var(--font-serif);
+}
+.club-host-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.club-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.club-form .club-hint,
+.club-form .club-error,
+.club-form .club-actions {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.club-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.club-field input,
+.club-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 500 15px var(--font-sans);
+}
+.club-field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.club-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .club-members,
+  .club-invite,
+  .club-meeting {
+    padding: 12px 14px;
+  }
+  .club-meeting-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .club-rsvp {
+    grid-column: 1 / -1;
+  }
+  .club-form {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+  .club-field-wide {
+    grid-column: 1 / -1;
+  }
+  .club-field input,
+  .club-field select {
+    font-size: 16px;
+  }
+  .club-invite > .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-members > summary::after {
+    transition: none;
+  }
+}

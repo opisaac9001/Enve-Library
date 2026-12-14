@@ -1,0 +1,115 @@
+#club-view,
+.room-event,
+#extra-body .pick {
+  overflow-wrap: anywhere;
+}
+
+.room-nav,
+.room-progress,
+.room-candidate {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.room-nav {
+  justify-content: space-between;
+}
+
+#club-view > details {
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  padding: 10px 0;
+}
+
+#club-view > details > summary {
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+#room-actions input {
+  color: var(--text);
+  min-width: min(180px, 100%);
+  max-width: 100%;
+  font: inherit;
+}
+
+#room-actions button {
+  margin: 0;
+}
+
+.room-candidate {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.room-candidate a,
+.room-candidate span {
+  flex: 1 1 175px;
+  color: var(--text);
+}
+
+#discussion {
+  padding: 22px 0 32px;
+}
+
+#pick-title {
+  display: block;
+  width: fit-content;
+  font: 600 clamp(24px, 5vw, 34px)/1.18 var(--font-serif);
+  margin: 8px 0 14px;
+  color: var(--text);
+}
+
+#read-stage,
+#room-history span,
+#posts time,
+.room-event {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.room-event {
+  display: block;
+  border-left: 3px solid var(--accent);
+  padding: 5px 16px;
+  margin: 14px 0;
+}
+
+.room-event strong {
+  display: block;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.room-progress {
+  margin: 20px 0 10px;
+}
+
+#comment {
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+}
+
+#posts article strong {
+  margin-right: auto;
+}
+
+#posts article p {
+  margin: 6px 0 18px;
+}
+
+#posts h3,
+#room-finish {
+  margin-top: 24px;
+}
+
+#room-history a:hover,
+.room-candidate a:hover,
+.room-event:hover strong,
+#pick-title:hover {
+  color: var(--accent-bright);
+}
+

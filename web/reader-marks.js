@@ -1,6 +1,8 @@
+const pageStyles = { highlight: 'Highlight', underline: 'Underline', strikethrough: 'Strikethrough', squiggly: 'Squiggly' }
+
 export function mountReaderMarks(
   panel,
-  { bookId, fileId, api, apiJson, jsonBody, signal, getLocator, jump, draw, clearSelection },
+  { bookId, fileId, api, apiJson, jsonBody, signal, getLocator, getPage, jump, draw, clearSelection },
 ) {
   const tools = panel.querySelector('#reader-marks-tools')
   const selectionBar = panel.querySelector('#reader-marks-selection')
@@ -58,27 +60,30 @@ export function mountReaderMarks(
     const ticket = ++seq
     const [bookmarks, annotations] = await Promise.all([
       apiJson(`${base}/bookmarks?readerFileId=${fileId}`, { signal }),
-      apiJson(`${base}/annotations?readerFileId=${fileId}`, { signal }),
+      getPage && !draw ? [] : apiJson(`${base}/annotations?readerFileId=${fileId}`, { signal }),
     ])
     if (ticket !== seq) return
     rows = [
       ...bookmarks.map((row) => ({ ...row, kind: 'bookmark' })),
       ...annotations.map((row) => ({ ...row, kind: 'annotation' })),
     ].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
-    draw(annotations)
+    draw?.(annotations)
     if (dialog?.open) renderList()
   }
 
   bookmarkBtn.addEventListener(
     'click',
     guarded(async () => {
-      const locator = getLocator()
-      if (!locator) return say('No reading position yet')
-      const pct = Math.round((locator.locations?.totalProgression ?? 0) * 100)
+      const locator = getLocator?.()
+      const page = getPage?.()
+      if (!locator && page == null) return say('No reading position yet')
+      const position = locator ? { locator } : { page }
+      const pct = Math.round((locator?.locations?.totalProgression ?? 0) * 100)
+      const title = getPage ? 'Page ' + (page + 1) : locator.title || `At ${pct}%`
       await apiJson(`${base}/bookmarks`, {
         method: 'POST',
         signal,
-        ...jsonBody({ title: locator.title || `At ${pct}%`, bookFileId: Number(fileId), locator }),
+        ...jsonBody({ title, bookFileId: Number(fileId), ...position }),
       })
       say('Bookmark saved')
       await refresh()
@@ -125,7 +130,15 @@ export function mountReaderMarks(
     close.setAttribute('aria-label', 'Close saved marks')
     close.addEventListener('click', () => dialog.close())
     head.append(el('h2', null, 'Saved marks'), close)
-    empty = el('p', 'marks-empty', 'Bookmarks and highlights you save will appear here.')
+    empty = el(
+      'p',
+      'marks-empty',
+      !getPage
+        ? 'Bookmarks and highlights you save will appear here.'
+        : draw
+          ? 'Bookmarks you save and imported PDF annotations will appear here.'
+          : 'Bookmarks you save will appear here.',
+    )
     list = el('ul', 'marks-list')
     dialogStatus = el('p', 'marks-dialog-status')
     dialogStatus.setAttribute('role', 'status')
@@ -140,16 +153,30 @@ export function mountReaderMarks(
 
   function markItem(row) {
     const bookmark = row.kind === 'bookmark'
+    const pageMark = !bookmark && Number.isInteger(row.page)
     const item = el('li', 'marks-item')
-    item.append(el('span', `marks-kind marks-kind-${row.kind}`, bookmark ? 'Bookmark' : 'Highlight'))
+    const label = bookmark
+      ? 'Bookmark'
+      : pageMark && Array.isArray(row.geometry?.strokes)
+        ? 'Ink'
+        : (pageMark && pageStyles[row.style]) || 'Highlight'
+    const source = { kobo: 'Kobo', koreader: 'KOReader' }[row.origin]
+    const kind = el('span', `marks-kind marks-kind-${row.kind}`, source ? label + ' · ' + source : label)
+    if (pageMark) {
+      const swatch = el('span', 'marks-swatch')
+      swatch.style.backgroundColor = row.color || ''
+      kind.prepend(swatch)
+    }
+    item.append(kind)
     item.append(
       el(
         'p',
-        bookmark ? 'marks-text' : 'marks-text marks-quote',
-        bookmark ? row.title || 'Bookmark' : row.text,
+        bookmark || (pageMark && !row.text) ? 'marks-text' : 'marks-text marks-quote',
+        bookmark ? row.title || 'Bookmark' : row.text || (pageMark ? label + ' on page ' + (row.page + 1) : ''),
       ),
     )
-    if (row.chapterTitle) item.append(el('p', 'marks-meta', row.chapterTitle))
+    const meta = [pageMark && !row.text?.endsWith('on page ' + (row.page + 1)) && 'Page ' + (row.page + 1), row.chapterTitle].filter(Boolean).join(' · ')
+    if (meta) item.append(el('p', 'marks-meta', meta))
     if (row.note) item.append(el('p', 'marks-note', row.note))
     const go = el('button', 'btn btn-ghost btn-small', 'Go')
     go.addEventListener(
@@ -161,18 +188,22 @@ export function mountReaderMarks(
     )
     const noteBtn = el('button', 'btn btn-ghost btn-small', row.note ? 'Edit note' : 'Add note')
     noteBtn.addEventListener('click', () => toggleNoteEditor(item, row))
-    const del = el('button', 'btn btn-ghost btn-small marks-delete', 'Delete')
+    const del = el('button', 'btn btn-ghost btn-small marks-delete', bookmark ? 'Delete' : 'Move to trash')
     del.addEventListener(
       'click',
       guarded(async () => {
-        if (!confirm(`Delete this ${bookmark ? 'bookmark' : 'highlight'}?`)) return
+        const message = bookmark
+          ? 'Delete this bookmark?'
+          : `Move this ${pageMark ? 'annotation' : 'highlight'} to Notebook trash?`
+        if (!confirm(message)) return
         const res = await api(`${base}/${path(row)}/${row.id}`, { method: 'DELETE', signal })
         if (!res.ok) throw new Error(`delete failed (${res.status})`)
         await refresh()
       }),
     )
     const actions = el('div', 'marks-actions')
-    actions.append(go, noteBtn, del)
+    if (row.locator?.href || row.page != null) actions.append(go)
+    actions.append(noteBtn, del)
     item.append(actions)
     return item
   }
@@ -194,11 +225,13 @@ export function mountReaderMarks(
       'submit',
       guarded(async (event) => {
         event.preventDefault()
-        await apiJson(`${base}/${path(row)}/${row.id}`, {
+        const response = await api(`${base}/${path(row)}/${row.id}`, {
           method: 'PATCH',
           signal,
-          ...jsonBody({ note: area.value }),
+          ...jsonBody({ note: area.value, expectedUpdatedAt: row.updatedAt }),
         })
+        if (response.status === 409) return say('This mark changed elsewhere. Copy your draft and reopen Saved marks.')
+        if (!response.ok) return say('Could not save the note.')
         await refresh()
       }),
     )

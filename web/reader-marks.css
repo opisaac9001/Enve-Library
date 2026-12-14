@@ -69,6 +69,34 @@ body.has-player .is-reading #reader-marks-selection {
   }
 }
 
+#reader-frame .pdf-page {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+#reader-frame .pdf-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.pdf-mark-fill {
+  fill-opacity: 0.4;
+}
+
+.pdf-mark-line,
+.pdf-mark-ink {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .reader-marks-dialog {
   width: min(560px, calc(100vw - 32px));
   padding: 22px 24px;
@@ -144,6 +172,16 @@ body.has-player .is-reading #reader-marks-selection {
 
 .marks-kind-annotation {
   color: var(--accent);
+}
+
+.marks-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: baseline;
 }
 
 .marks-text {

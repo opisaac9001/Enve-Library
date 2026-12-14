@@ -1,0 +1,211 @@
+:is(#api-keys-dialog, #player-sessions-dialog) {
+  width: min(600px, calc(100vw - 28px));
+}
+:is(#api-keys-dialog, #player-sessions-dialog) .ak-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+:is(#api-keys-dialog, #player-sessions-dialog) h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:is(#api-keys-dialog, #player-sessions-dialog) h2:focus {
+  outline: none;
+}
+.ak-error,
+.ak-status {
+  margin: 0 0 12px;
+}
+.ak-error:empty,
+.ak-status:empty {
+  margin: 0;
+}
+.ak-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.ak-status {
+  color: var(--text-dim);
+}
+:is(#api-keys-dialog, #player-sessions-dialog) .ak-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.ak-body p {
+  margin: 0;
+}
+.ak-hint {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.ak-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.ak-facts dt {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.ak-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ak-facts .ak-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+.ak-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ak-count {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+.ak-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ak-key {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.ak-key .ak-facts {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ak-key-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ak-key h3 {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.ak-badge {
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ak-badge.ak-paused {
+  border-color: var(--line);
+  color: var(--text-dim);
+}
+.ak-badge.ak-expired {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.ak-form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ak-form > label {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.ak-form > .ak-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ak-check input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.ak-summary {
+  margin-top: 6px;
+}
+.ak-summary h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.ak-warning {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+#api-keys-dialog .ak-token {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-all;
+  resize: none;
+}
+:is(#api-keys-dialog, #player-sessions-dialog) .dialog-actions {
+  justify-content: flex-end;
+}
+.ak-danger {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: transparent;
+}
+.ak-danger:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+@media (max-width: 480px) {
+  .ak-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .ak-facts dd + dt {
+    margin-top: 8px;
+  }
+  .ak-key {
+    padding: 12px;
+  }
+  :is(#api-keys-dialog, #player-sessions-dialog) .dialog-actions .btn {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+  :is(#api-keys-dialog, #player-sessions-dialog) .ak-key .dialog-actions .btn {
+    flex: 1 1 0;
+  }
+  :is(#api-keys-dialog, #player-sessions-dialog) .ak-toolbar .btn {
+    min-height: 44px;
+  }
+}

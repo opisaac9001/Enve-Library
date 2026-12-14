@@ -5,14 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' blob: 'unsafe-inline'; frame-src blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' blob: 'unsafe-inline'; frame-src blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     />
     <meta name="theme-color" content="#000000" />
     <title>Enve Library</title>
     <link rel="icon" href="enve-library.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="club-room.css" />
+    <link rel="stylesheet" href="club-lists.css" />
+    <link rel="stylesheet" href="club-controls.css" />
+    <link rel="stylesheet" href="embedded-metadata.css" />
+    <link rel="stylesheet" href="book-match.css" />
+    <link rel="stylesheet" href="kobo-delivery.css" />
+    <link rel="stylesheet" href="chapter-editor.css" />
+    <link rel="stylesheet" href="editions.css" />
+    <link rel="stylesheet" href="bookdrop-review.css" />
+    <link rel="stylesheet" href="custom-fields.css" />
+    <link rel="stylesheet" href="catalog-table.css" />
+    <link rel="stylesheet" href="catalog-export.css" />
+    <link rel="stylesheet" href="catalog-import.css" />
+    <link rel="stylesheet" href="playlist.css" />
+    <link rel="stylesheet" href="metadata-import.css" />
+    <link rel="stylesheet" href="series.css" />
+    <link rel="stylesheet" href="issue-rack.css" />
+    <link rel="stylesheet" href="contributors.css" />
+    <link rel="stylesheet" href="listening-history.css" />
+    <link rel="stylesheet" href="podcasts.css" />
+    <link rel="stylesheet" href="hosted-feeds.css" />
+    <link rel="stylesheet" href="relocate-books.css" />
+    <link rel="stylesheet" href="duplicate-review.css" />
+    <link rel="stylesheet" href="bulk-metadata.css" />
     <link rel="stylesheet" href="reader-marks.css" />
+    <link rel="stylesheet" href="speech-controls.css" />
+    <link rel="stylesheet" href="admin-backups.css" />
+    <link rel="stylesheet" href="admin-health.css" />
+    <link rel="stylesheet" href="admin-activity.css" />
+    <link rel="stylesheet" href="admin-migration.css" />
+    <link rel="stylesheet" href="migration-rollback.css" />
+    <link rel="stylesheet" href="api-keys.css" />
+    <link rel="stylesheet" href="sign-in-connection.css" />
     <link rel="stylesheet" href="smart-shelves.css" />
+    <link rel="stylesheet" href="highlights.css" />
+    <link rel="stylesheet" href="comic-credits.css" />
+    <link rel="stylesheet" href="activity-insights.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -22,6 +57,26 @@
         <img src="enve-library.svg" class="brand-mark" alt="" />
         <h1 class="brand-title"><span class="brand-enve">Enve</span> Library</h1>
         <p class="login-tag">Sign in to your account</p>
+        <button id="join-reader" type="button" class="btn btn-ghost btn-wide" hidden>Use an invitation</button>
+        <form id="enroll-form" hidden>
+          <p id="setup-hint" hidden>Find the setup code in <code>.enve-setup-code</code> in the server data directory. For Docker Compose, run <code>docker compose exec library cat /app/data/.enve-setup-code</code> on the host.</p>
+          <label id="enroll-code-label" for="enroll-code">Invitation code</label>
+          <input id="enroll-code" type="password" autocomplete="one-time-code" required />
+          <label for="enroll-username">Username</label>
+          <input id="enroll-username" autocomplete="username" minlength="3" maxlength="32" autocapitalize="none" required />
+          <div id="enroll-contact">
+            <label for="enroll-email">Email</label>
+            <input id="enroll-email" type="email" autocomplete="email" maxlength="254" required />
+          </div>
+          <label for="enroll-password">Password</label>
+          <input id="enroll-password" type="password" autocomplete="new-password" aria-describedby="enroll-length" required />
+          <small id="enroll-length">Use at least 15 characters.</small>
+          <label for="enroll-repeat">Confirm password</label>
+          <input id="enroll-repeat" type="password" autocomplete="new-password" required />
+          <p id="enroll-error" role="alert" class="form-error" hidden></p>
+          <button id="enroll-submit" type="submit" class="btn btn-primary btn-wide">Create account</button>
+          <button id="enroll-cancel" type="button" class="btn btn-ghost btn-wide">Back to sign in</button>
+        </form>
         <form id="login-form" novalidate>
           <label for="login-username">Username</label>
           <input id="login-username" name="username" autocomplete="username" required />
@@ -36,6 +91,7 @@
           <p id="login-error" class="form-error" role="alert" hidden></p>
           <button type="submit" id="login-submit" class="btn btn-primary btn-wide">Sign in</button>
         </form>
+        <a id="login-sso" href="api/v1/auth/oidc/start" class="btn btn-ghost btn-wide" hidden>Single sign-on</a>
       </div>
     </section>
 
@@ -100,9 +156,27 @@
         <h2>Libraries</h2>
         <div id="folders"></div>
         <div id="scope-links"></div>
+        <button id="collections-open" class="btn btn-ghost" type="button">Collections</button>
+        <button id="opds-open" class="btn btn-ghost" type="button" hidden>Reader connections</button>
+        <button id="scan-open" class="btn btn-ghost" type="button" hidden>Scan libraries</button>
+        <button id="bookdrop-open" class="btn btn-ghost" type="button" hidden>BookDrop</button>
+        <button id="book-requests-open" class="btn btn-ghost" type="button" hidden>Book requests</button>
+        <button id="upload-open" class="btn btn-ghost" type="button" hidden>Upload books</button>
+        <button id="library-tasks-open" class="btn btn-ghost" type="button" hidden>Scheduled scans</button>
+        <button id="admin-open" class="btn btn-ghost" type="button" hidden>Administration</button>
+        <button id="delivery-open" class="btn btn-ghost" type="button" hidden>Book delivery</button>
         <hr />
-        <span id="user-name"></span><button id="logout-btn" class="btn btn-ghost">Sign out</button>
+        <span id="user-name"></span>
+        <button id="player-connect-open" class="btn btn-ghost" type="button">Connect Enve Book Player</button>
+        <button id="player-sessions-open" class="btn btn-ghost" type="button" hidden>Player sign-ins</button>
+        <button id="api-keys-open" class="btn btn-ghost" type="button" hidden>API keys</button>
+        <button id="sso-open" class="btn btn-ghost" type="button" hidden>Single sign-on</button>
+        <button id="password-open" class="btn btn-ghost" type="button" hidden>Change password</button>
+        <button id="logout-btn" class="btn btn-ghost">Sign out</button>
       </dialog>
+      <dialog class="admin-dialog" id="player-sessions-dialog" aria-label="Player sign-ins"></dialog>
+      <dialog class="admin-dialog" id="api-keys-dialog" aria-label="API keys"></dialog>
+      <dialog id="sso-connection" aria-label="Single sign-on"></dialog>
       <main id="main">
         <section id="hearth-view" class="view hidden">
           <div class="page-head">
@@ -128,8 +202,46 @@
             <span class="empty-glyph" aria-hidden="true">&#10087;</span>
             <h3 id="hearth-empty-title"></h3>
             <p id="hearth-empty-text"></p>
-            <a class="btn btn-primary" href="#/library">Browse the Library</a>
+            <ol id="hearth-setup" class="hearth-setup" aria-label="Set up this library" hidden>
+              <li id="hearth-setup-upload-step">
+                <button id="hearth-setup-upload" class="btn btn-primary" type="button">Upload books, comics or audio</button>
+                <small>Files go into a library you choose.</small>
+              </li>
+              <li>
+                <button id="hearth-setup-folders" class="btn btn-ghost" type="button">Connect a server folder</button>
+                <small>Administration · Libraries</small>
+              </li>
+              <li>
+                <button id="hearth-setup-readers" class="btn btn-ghost" type="button">Add readers</button>
+                <small>Administration · Accounts</small>
+              </li>
+            </ol>
+            <div class="hearth-empty-actions">
+              <a id="hearth-discover" class="btn btn-primary" href="#/library">Open Discover</a>
+              <button id="hearth-connect" class="btn btn-ghost" type="button">Connect Enve Book Player</button>
+            </div>
           </div>
+          <section id="reading-goal" hidden>
+            <div class="shelf-head">
+              <h3 id="reading-goal-title">Reading goal</h3>
+              <button id="edit-reading-goal" class="btn btn-ghost btn-small" type="button">Set goal</button>
+            </div>
+            <p id="reading-goal-progress" aria-live="polite"></p>
+          </section>
+          <section id="reading-activity" hidden>
+            <div class="shelf-head">
+              <h3>Reading and listening</h3>
+              <div class="reading-activity-tools">
+                <select id="reading-activity-range" aria-label="Activity range">
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                </select>
+                <button id="explore-activity" class="btn btn-ghost btn-small" type="button" aria-haspopup="dialog">Explore activity</button>
+              </div>
+            </div>
+            <p id="reading-activity-summary" aria-live="polite"></p>
+            <ol id="reading-activity-days"></ol>
+          </section>
           <section id="arrivals" hidden>
             <div class="shelf-head">
               <h3>Recently added</h3>
@@ -149,6 +261,8 @@
         <section id="library-view" class="view hidden">
           <div class="page-head">
             <h2 id="library-heading" class="view-title">Discover</h2>
+            <button id="collection-playlist" class="btn btn-ghost" type="button" hidden>Playlist</button>
+            <button id="collection-rss" class="btn btn-ghost" type="button" hidden>Share collection audio</button>
             <a href="#/queue" class="btn btn-primary"
               ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M4 5h1M4 12h1M4 19h1M10 5h10M10 12h10M10 19h10" /></svg
@@ -173,7 +287,33 @@
             ><button value="CBX">Comics</button>
           </div>
           <div id="scope-controls"></div>
-          <p id="library-meta" class="view-sub"></p>
+          <div id="catalog-layout">
+            <p id="library-meta" class="view-sub"></p>
+            <button id="people-open" class="btn btn-small btn-ghost" type="button" hidden>People</button>
+            <button id="issues-open" class="btn btn-small btn-ghost" type="button" hidden>Comics &amp; magazines</button>
+            <button id="series-open" class="btn btn-small btn-ghost">Series</button>
+            <button id="duplicates-open" class="btn btn-small btn-ghost" type="button" hidden>Find duplicates</button>
+            <div class="catalog-display" role="group" aria-label="Catalog view">
+              <button id="layout-covers" aria-pressed="true">Covers</button>
+              <button id="layout-table" aria-pressed="false">Table</button>
+            </div>
+            <button id="catalog-export" class="btn btn-small btn-ghost" type="button" hidden>Export</button>
+            <button id="catalog-import" class="btn btn-small btn-ghost" type="button" hidden>Import reading data</button>
+            <button id="catalog-metadata-import" class="btn btn-small btn-ghost" type="button" hidden>Import catalog metadata</button>
+            <details id="catalog-columns" hidden>
+              <summary>Columns</summary>
+              <div id="catalog-column-list"></div>
+            </details>
+          </div>
+          <div id="catalog-selection" hidden>
+            <span id="catalog-selected-count" role="status"></span>
+            <button id="catalog-export-selected" class="btn btn-small btn-ghost" type="button">Export selection</button>
+            <button id="catalog-clear" class="btn btn-small btn-ghost">Clear selection</button>
+            <button id="catalog-quick" class="btn btn-small btn-ghost" type="button" aria-haspopup="dialog" hidden>Quick Match</button>
+            <button id="catalog-edit" class="btn btn-small btn-primary">Edit metadata</button>
+            <button id="catalog-file-copy" class="btn btn-small btn-ghost" title="Copy up to 20 books or change which files Enve serves" hidden>File storage</button>
+            <button id="catalog-move" class="btn btn-small btn-ghost" title="Move up to 20 books" hidden>Move files</button>
+          </div>
           <div id="library-grid" class="card-grid"></div>
           <div id="library-empty" class="empty hidden">
             <span class="empty-glyph" aria-hidden="true">&#10039;</span>
@@ -228,21 +368,49 @@
                 </select>
               </div>
               <div id="detail-actions">
-                <a id="open-epub" class="btn btn-primary" hidden>Read</a>
+                <a id="open-book" class="btn btn-primary" hidden>Read</a>
                 <button id="save-next" class="btn btn-ghost">Add to Up next</button
                 ><button class="bare" id="write-note">My notebook</button>
+                <button class="bare" id="book-journal" type="button">Journal entries</button>
+                <button class="bare" id="book-history" type="button">Reading history</button>
+                <button class="bare" id="book-people" type="button" aria-haspopup="dialog" hidden>View contributors</button>
+                <button class="bare" id="match-book" type="button" aria-haspopup="dialog" hidden>Match metadata</button>
+                <button class="bare" id="metadata-open" type="button" hidden>Edit catalog metadata</button>
+                <button class="bare" id="embedded-open" type="button" aria-haspopup="dialog" hidden>Write metadata to file</button>
+                <button class="bare" id="cover-open" type="button" aria-haspopup="dialog" hidden>Manage cover</button>
+                <button class="bare" id="book-file-copy" type="button" hidden>File storage</button>
+                <button class="bare" id="book-move" type="button" hidden>Move files</button>
+                <button class="bare" id="metadata-refresh-book" type="button" hidden>Refresh book metadata</button>
+                <button class="bare" id="delivery-book" type="button" hidden>Email a file</button>
+                <button class="bare" id="collections-book" type="button">Collections</button>
               </div>
 
+              <section id="book-copies" hidden></section>
+              <section id="book-editions" hidden></section>
+              <section id="book-custom-fields" hidden></section>
               <section id="listen-section" class="listen hidden">
                 <h3 class="section-label">Audiobook</h3>
                 <p id="listen-meta" class="listen-meta"></p>
                 <p id="listen-note" class="listen-note hidden"></p>
                 <button id="listen-play" class="btn btn-primary" type="button"></button>
+                <button id="listen-chapters" class="btn btn-ghost" type="button" hidden>Edit chapters</button>
+                <button id="listen-export" class="btn btn-ghost" type="button" hidden>Export as one M4B</button>
+                <button id="listen-rss" class="btn btn-ghost" type="button" hidden>Share as RSS</button>
               </section>
 
               <section id="files-section" class="files hidden">
                 <h3 class="section-label">Downloads</h3>
                 <ul id="detail-files" class="file-list"></ul>
+              </section>
+
+              <section id="provider-ratings" aria-labelledby="provider-ratings-title" hidden>
+                <h3 id="provider-ratings-title" class="section-label">Provider ratings</h3>
+                <div class="description-text"></div>
+              </section>
+
+              <section id="comic-credits" aria-labelledby="comic-credits-title" hidden>
+                <h3 id="comic-credits-title" class="section-label">Credits</h3>
+                <dl></dl>
               </section>
 
               <section class="description">
@@ -263,41 +431,67 @@
           </form>
         </dialog>
         <section id="club-view" class="view hidden">
-          <a href="#/hearth" class="btn btn-ghost btn-small">&#8592; Hearth</a>
+          <div class="room-nav">
+            <a href="#/clubs" class="btn btn-ghost btn-small">← Book Clubs</a>
+            <button id="room-refresh" class="btn btn-ghost btn-small" type="button">Refresh</button>
+          </div>
           <h2 class="view-title" id="room-name"></h2>
-          <div id="room-status" role="status"></div>
-          <details>
-            <summary>Invitations and nominations</summary>
+          <p class="view-sub" id="room-status" role="status"></p>
+          <details id="room-people" hidden>
+            <summary>Club membership</summary>
+            <div id="room-management"></div>
+          </details>
+          <details id="room-ballot" hidden>
+            <summary>Nominations and voting</summary>
             <div id="room-actions"></div>
           </details>
+          <details id="room-archive" hidden>
+            <summary>Past reads</summary>
+            <div id="room-history"></div>
+          </details>
           <section id="discussion" hidden>
+            <div class="room-nav">
+              <span id="read-stage"></span>
+              <a id="current-room" class="btn btn-ghost btn-small" hidden>Back to club</a>
+            </div>
             <a id="pick-title"></a>
-            <p class="view-sub" id="meeting"></p>
-            <label for="progress">Show discussions through</label>
-            <select id="progress">
-              <option value="0">The beginning</option>
-              <option value="25">25%</option>
-              <option value="50">50%</option>
-              <option value="75">75%</option>
-              <option value="100">The end</option>
-            </select>
+            <div id="meeting"></div>
+            <div class="room-progress">
+              <label for="progress">Show discussions through</label>
+              <select id="progress">
+                <option value="0">The beginning</option>
+                <option value="25">25%</option>
+                <option value="50">50%</option>
+                <option value="75">75%</option>
+                <option value="100">The end</option>
+              </select>
+            </div>
             <form id="post">
               <label for="comment" id="comment-label"></label>
               <textarea id="comment" maxlength="4000" rows="3" required></textarea>
               <button type="submit" class="btn btn-primary">Post to club</button>
             </form>
             <div id="posts"></div>
+            <button type="button" id="room-finish" class="btn btn-ghost" hidden>Finish read</button>
           </section>
         </section>
-        <section id="reader-view" class="view hidden" aria-label="EPUB reader">
+        <section id="reader-view" class="view hidden" aria-label="Book reader">
           <div class="reader-toolbar">
             <a id="reader-close" class="btn btn-ghost" href="#/hearth" aria-label="Close reader">← Library</a>
             <h2 id="reader-title"></h2>
             <select id="reader-contents" aria-label="Contents" disabled></select>
+            <button id="reader-narration" class="btn btn-ghost btn-small" type="button" hidden>Read aloud</button>
             <div id="reader-marks-tools"></div>
           </div>
-          <div id="reader-status" role="status"></div>
-          <div id="reader-marks-selection" hidden></div>
+          <div>
+            <div id="reader-narration-controls" class="narration-controls" role="group" aria-label="Read aloud controls" hidden>
+              <button id="reader-narration-previous" class="btn btn-ghost btn-small" type="button">Previous passage</button>
+              <button id="reader-narration-repeat" class="btn btn-ghost btn-small" type="button">Restart passage</button>
+              <button id="reader-narration-next" class="btn btn-ghost btn-small" type="button">Next passage</button>
+            </div>
+            <div id="reader-status" role="status"></div>
+            <div id="reader-marks-selection" hidden></div>
+          </div>
           <div id="reader-frame"></div>
           <div class="reader-nav">
             <button id="reader-prev" class="btn btn-ghost" disabled>Previous</button>
@@ -317,7 +511,8 @@
           <img id="player-cover" class="player-cover" alt="" />
           <div class="player-titles">
             <p id="player-title" class="player-title"></p>
-            <p id="player-part" class="player-part"></p>
+            <button id="player-part" class="player-part player-options" type="button" aria-label="Audiobook options"></button>
+            <p id="player-status" class="player-part" role="status" aria-live="polite"></p>
           </div>
           <div class="player-controls">
             <button id="player-back" class="btn-icon" type="button" aria-label="Back 15 seconds">-15</button>
@@ -344,6 +539,1219 @@
     </div>
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <dialog id="library-scan" aria-labelledby="library-scan-title">
+      <h2 id="library-scan-title">Scan libraries</h2>
+      <p id="scan-status" role="status"></p>
+      <div id="scan-choices"></div>
+      <form method="dialog"><button class="btn btn-primary">Done</button></form>
+    </dialog>
+
+    <dialog id="upload-books" aria-labelledby="upload-title">
+      <form id="upload-form">
+        <h2 id="upload-title">Upload books</h2>
+        <label id="upload-pending" hidden>Unfinished audiobooks
+          <select id="upload-resume"></select>
+        </label>
+        <label for="upload-destination">Library folder</label>
+        <select id="upload-destination" required></select>
+        <label id="upload-combine-option" class="upload-combine" hidden>
+          <input id="upload-combine" type="checkbox" />
+          <span>Upload audio tracks as one audiobook</span>
+        </label>
+        <label id="upload-files-label" for="upload-files">Book or audiobook files</label>
+        <input id="upload-files" type="file" accept=".epub,.pdf,.cbz,.cbr,.cb7,.fb2,.mobi,.azw3,.azw,.m4b,.m4a,.mp3,.opus" multiple required />
+        <p id="upload-conversion" class="upload-summary" hidden></p>
+        <fieldset id="upload-audiobook" class="upload-audiobook" hidden disabled>
+          <legend class="visually-hidden">Audiobook tracks</legend>
+          <button id="upload-folder-pick" class="btn btn-ghost btn-small" type="button">Or choose a folder…</button>
+          <input id="upload-folder" type="file" webkitdirectory multiple hidden />
+          <label for="upload-book-title">Book title</label>
+          <input id="upload-book-title" type="text" autocomplete="off" spellcheck="false" required />
+          <p id="upload-track-summary" class="upload-summary"></p>
+          <button id="upload-remove-invalid" class="btn btn-ghost btn-small" type="button" hidden></button>
+          <ol id="upload-tracks" class="upload-tracks" aria-label="Track order"></ol>
+        </fieldset>
+        <p id="upload-status" role="status"></p>
+        <progress id="upload-progress" max="1" value="0" aria-label="Audiobook upload progress" hidden></progress>
+        <ul id="upload-queue" class="file-list"></ul>
+        <div class="dialog-actions">
+          <button id="upload-done" class="btn btn-ghost" type="button">Close</button>
+          <button id="upload-discard" class="btn btn-ghost" type="button" hidden>Discard partial upload</button>
+          <button id="upload-start" class="btn btn-primary" type="submit" disabled>Upload files</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="admin" class="admin-dialog" aria-labelledby="admin-title">
+      <div class="admin-heading">
+        <h2 id="admin-title">Administration</h2>
+        <button id="admin-hosted-feeds" class="btn btn-ghost" type="button" hidden>Hosted RSS feeds</button>
+        <form method="dialog"><button class="btn btn-ghost" aria-label="Close administration">Close</button></form>
+      </div>
+      <nav class="admin-tabs" aria-label="Administration sections">
+        <button class="btn btn-ghost" id="admin-libraries-tab" type="button" aria-pressed="true">Libraries</button>
+        <button class="btn btn-ghost" id="admin-accounts-tab" type="button" aria-pressed="false">Accounts</button>
+        <button class="btn btn-ghost" id="admin-metadata-tab" type="button" aria-pressed="false">Metadata</button>
+        <button class="btn btn-ghost" id="admin-plugins-tab" type="button" aria-pressed="false">Plugins</button>
+        <button class="btn btn-ghost" id="admin-requests-tab" type="button" aria-pressed="false">Book requests</button>
+        <button class="btn btn-ghost" id="admin-migration-tab" type="button" aria-pressed="false" hidden>Migration</button>
+        <button class="btn btn-ghost" id="admin-health-tab" type="button" aria-pressed="false" hidden>Server health</button>
+        <button class="btn btn-ghost" id="admin-backups-tab" type="button" aria-pressed="false" hidden>Backups</button>
+        <button class="btn btn-ghost" id="admin-activity-tab" type="button" aria-pressed="false" hidden>Activity</button>
+      </nav>
+      <p id="admin-status" role="status"></p>
+      <section id="admin-libraries" aria-label="Libraries">
+        <div id="admin-library-choices">
+          <button class="btn btn-primary" id="admin-library-new" type="button">Add library</button>
+          <ul id="admin-library-list" class="admin-list"></ul>
+        </div>
+        <form id="admin-library-edit" hidden>
+          <div class="admin-form-heading">
+            <h3 id="admin-library-title"></h3>
+            <button class="btn btn-ghost" id="admin-library-back" type="button">All libraries</button>
+          </div>
+          <label for="admin-library-name">Name</label>
+          <input id="admin-library-name" type="text" maxlength="120" required />
+          <div id="admin-library-folders-settings">
+          <label for="admin-library-folders">Server folders</label>
+          <textarea id="admin-library-folders" rows="3" required aria-describedby="admin-library-folders-help"></textarea>
+          <small id="admin-library-folders-help">Enter one absolute path per line, as seen by Grimmory.</small>
+          <label><input id="admin-library-watch" type="checkbox" /> Watch folders for changes</label>
+          <div class="admin-grid">
+            <label>Organization
+              <select id="admin-library-layout">
+                <option value="BOOK_PER_FILE">One book per file</option>
+                <option value="BOOK_PER_FOLDER">One book per folder</option>
+                <option value="AUTO_DETECT" hidden>Detect from existing folders</option>
+              </select>
+            </label>
+            <label>File metadata
+              <select id="admin-library-source">
+                <option value="PREFER_EMBEDDED">Prefer embedded</option>
+                <option value="PREFER_SIDECAR">Prefer sidecar</option>
+                <option value="EMBEDDED">Embedded only</option>
+                <option value="SIDECAR">Sidecar only</option>
+                <option value="NONE">Skip file metadata</option>
+              </select>
+            </label>
+          </div>
+          <fieldset id="admin-library-formats">
+            <legend>Allowed formats</legend>
+            <small>Leave all unchecked to accept any supported format.</small>
+            <div class="admin-checks"></div>
+          </fieldset>
+          <label for="admin-library-priority">Format priority</label>
+          <input id="admin-library-priority" type="text" placeholder="EPUB, PDF, AUDIOBOOK" />
+          </div>
+          <button class="btn btn-primary" id="admin-library-save" type="submit">Save library</button>
+          <div id="admin-library-actions" hidden>
+            <div id="admin-library-naming">
+            <label for="admin-library-pattern">File naming pattern</label>
+            <input id="admin-library-pattern" type="text" maxlength="255" />
+            <button class="btn btn-ghost" id="admin-library-save-pattern" type="button">Save naming pattern</button>
+            </div>
+            <details id="admin-library-remove-options">
+              <summary>Remove library</summary>
+              <label for="admin-library-confirm">Type the library name to remove its catalog entries.</label>
+              <input id="admin-library-confirm" type="text" autocomplete="off" />
+              <button class="btn btn-ghost" id="admin-library-remove" type="button" disabled>Remove library</button>
+            </details>
+          </div>
+        </form>
+        <section id="admin-sources" class="admin-sources" aria-labelledby="admin-sources-title" hidden>
+          <div class="admin-form-heading">
+            <h3 id="admin-sources-title">Source folders</h3>
+            <button class="btn btn-ghost" id="admin-sources-scan" type="button" aria-describedby="admin-sources-scan-status" hidden>Scan now</button>
+          </div>
+          <p class="admin-sources-hint">Books in these folders join this library. Files stay where they are.</p>
+          <ul id="admin-sources-list" class="admin-list"></ul>
+          <progress id="admin-sources-meter" aria-label="Scan progress" hidden></progress>
+          <p id="admin-sources-scan-status" role="status"></p>
+          <p id="admin-sources-scan-note" class="admin-sources-hint"></p>
+          <ul id="admin-sources-issues" class="admin-sources-issues"></ul>
+          <details id="admin-sources-changes" class="admin-sources-changes" hidden>
+            <summary id="admin-sources-changes-summary">Changed editions</summary>
+            <p class="admin-sources-hint">Compare files found at the same location. Marking a change reviewed updates this list for all administrators. Files and reading history stay untouched. To recover an earlier edition, restore its original files and scan again.</p>
+            <div class="admin-sources-changes-views" role="group" aria-label="Show changed editions">
+              <button class="btn btn-ghost" id="admin-sources-changes-pending" type="button" aria-pressed="true">To review</button>
+              <button class="btn btn-ghost" id="admin-sources-changes-reviewed" type="button" aria-pressed="false">Reviewed</button>
+            </div>
+            <ul id="admin-sources-changes-list" class="admin-sources-changes-list" aria-label="Changed editions" aria-busy="false"></ul>
+            <div id="admin-sources-changes-pager" class="admin-sources-changes-pager" hidden>
+              <button class="btn btn-ghost" id="admin-sources-changes-prev" type="button">Previous</button>
+              <span id="admin-sources-changes-page"></span>
+              <button class="btn btn-ghost" id="admin-sources-changes-next" type="button">Next</button>
+            </div>
+            <p id="admin-sources-changes-status" role="status"></p>
+            <button class="btn btn-ghost" id="admin-sources-changes-refresh" type="button" hidden>Try again</button>
+          </details>
+          <p id="admin-sources-no-roots" class="admin-sources-hint" hidden>No folders are approved for browsing yet. The server operator can list them in ENVE_MEDIA_ROOTS.</p>
+          <button class="btn btn-ghost" id="admin-sources-add" type="button" hidden>Add folder</button>
+          <div id="admin-sources-picker" class="admin-sources-picker" role="group" aria-label="Choose a folder" hidden>
+            <div id="admin-sources-root-field">
+              <label for="admin-sources-root">Media root</label>
+              <select id="admin-sources-root"></select>
+            </div>
+            <div class="admin-sources-location">
+              <button class="btn btn-ghost" id="admin-sources-up" type="button" aria-label="Up one folder">Up</button>
+              <nav aria-label="Folder location"><ol id="admin-sources-crumbs" class="admin-sources-crumbs"></ol></nav>
+            </div>
+            <ul id="admin-sources-browse" class="admin-sources-browse" aria-label="Folders inside"></ul>
+            <button class="btn btn-ghost" id="admin-sources-more" type="button" hidden>Show more folders</button>
+            <p id="admin-sources-reason" class="admin-sources-hint"></p>
+            <label class="admin-sources-check"><input id="admin-sources-watch" type="checkbox" checked /> Watch for new and changed files</label>
+            <div class="dialog-actions">
+              <button class="btn btn-primary" id="admin-sources-connect" type="button" aria-describedby="admin-sources-reason">Connect this folder</button>
+              <button class="btn btn-ghost" id="admin-sources-cancel" type="button">Cancel</button>
+            </div>
+          </div>
+          <p id="admin-sources-status" role="status"></p>
+        </section>
+      </section>
+      <section id="admin-accounts" aria-label="Accounts" hidden>
+        <div id="admin-account-choices">
+          <button class="btn btn-primary" id="admin-account-new" type="button">Add account</button>
+          <details id="reader-invites" hidden>
+            <summary>Invite a reader</summary>
+            <form id="reader-invite-form">
+              <p>Each code works once for 72 hours. The reader can read, listen and download from the libraries you choose.</p>
+              <label for="reader-invite-label">Invitation name</label>
+              <input id="reader-invite-label" required maxlength="80" autocomplete="off" />
+              <fieldset><legend>Libraries</legend><div id="reader-invite-libraries" class="admin-checks"></div></fieldset>
+              <button class="btn btn-primary" type="submit">Create invitation</button>
+            </form>
+            <div id="reader-invite-result" hidden>
+              <label for="reader-invite-code">Copy this code now</label>
+              <input id="reader-invite-code" readonly autocomplete="off" />
+              <p>Share it privately with the reader. Ask them to open this server in a browser and choose <strong>Use an invitation</strong>. The code is shown only once.</p>
+              <button id="reader-invite-copy" type="button" class="btn btn-ghost">Copy code</button>
+              <button id="reader-invite-done" type="button" class="btn btn-ghost">Done</button>
+            </div>
+            <ul id="reader-invite-list" class="admin-list" aria-label="Pending invitations"></ul>
+          </details>
+          <ul id="admin-account-list" class="admin-list"></ul>
+        </div>
+        <form id="admin-account-edit" hidden>
+          <div class="admin-form-heading">
+            <h3 id="admin-account-title"></h3>
+            <button class="btn btn-ghost" id="admin-account-back" type="button">All accounts</button>
+          </div>
+          <label for="admin-account-username">Username</label>
+          <input id="admin-account-username" type="text" maxlength="32" autocomplete="off" required />
+          <label for="admin-account-name">Display name</label>
+          <input id="admin-account-name" type="text" maxlength="120" />
+          <label for="admin-account-email">Email</label>
+          <input id="admin-account-email" type="email" maxlength="254" autocomplete="off" required />
+          <div id="admin-account-create-options">
+            <label for="admin-account-password">Initial password</label>
+            <input id="admin-account-password" type="password" minlength="15" maxlength="72" autocomplete="new-password" />
+            <label><input id="admin-account-role" type="checkbox" /> Administrator</label>
+          </div>
+          <fieldset id="admin-account-libraries">
+            <legend>Library access</legend>
+            <div class="admin-checks"></div>
+          </fieldset>
+          <fieldset id="admin-account-permissions">
+            <legend>Permissions</legend>
+            <div class="admin-checks"></div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Save account</button>
+          <details id="admin-account-reset">
+            <summary>Reset password</summary>
+            <p id="admin-account-reset-sso" hidden>Resetting the password also removes any single sign-on connection.</p>
+            <label for="admin-account-new-password">New password</label>
+            <input id="admin-account-new-password" type="password" minlength="15" maxlength="72" autocomplete="new-password" />
+            <button class="btn btn-ghost" id="admin-account-reset-button" type="button">Reset password and sign out sessions</button>
+          </details>
+          <details id="admin-account-delete">
+            <summary>Remove account</summary>
+            <div id="admin-account-review" hidden>
+              <div id="admin-account-review-summary"></div>
+              <div id="admin-account-review-clubs"></div>
+              <p id="admin-account-review-state" role="status"></p>
+              <button class="btn btn-ghost" id="admin-account-review-retry" type="button" hidden>Retry club review</button>
+            </div>
+            <label for="admin-account-confirm">Type the username to remove this account.</label>
+            <input id="admin-account-confirm" type="text" autocomplete="off" />
+            <button class="btn btn-ghost" id="admin-account-remove" type="button" disabled>Remove account</button>
+          </details>
+        </form>
+      </section>
+      <section id="admin-metadata" aria-label="Metadata" hidden>
+        <form id="admin-metadata-provider-form" hidden>
+          <h3>Providers</h3>
+          <label for="admin-metadata-provider">Provider</label>
+          <select id="admin-metadata-provider"></select>
+          <label><input id="admin-metadata-enabled" type="checkbox" /> Enabled</label>
+          <div id="admin-metadata-settings"></div>
+          <div id="admin-metadata-auth" hidden>
+            <p id="admin-metadata-auth-state"></p>
+            <label for="admin-metadata-secret">Replace credential</label>
+            <input id="admin-metadata-secret" type="password" maxlength="8192" autocomplete="off" />
+            <label><input id="admin-metadata-remove-secret" type="checkbox" /> Clear stored credential</label>
+          </div>
+          <button class="btn btn-primary" type="submit">Save provider</button>
+        </form>
+        <form id="admin-metadata-order-form" hidden>
+          <h3>Provider order</h3>
+          <label for="admin-metadata-library">Apply to</label>
+          <select id="admin-metadata-library"><option value="">Server defaults</option></select>
+          <p id="admin-metadata-inheritance" hidden></p>
+          <label for="admin-metadata-field">Book field</label>
+          <select id="admin-metadata-field"></select>
+          <div id="admin-metadata-order" class="admin-grid"></div>
+          <fieldset id="admin-metadata-library-options" hidden>
+            <legend>Library refresh</legend>
+            <div class="admin-grid">
+              <label for="admin-metadata-replace">Existing metadata</label>
+              <select id="admin-metadata-replace">
+                <option value="REPLACE_MISSING">Fill missing values</option>
+                <option value="REPLACE_WHEN_PROVIDED">Replace when a value is found</option>
+                <option value="REPLACE_ALL">Replace all enabled fields</option>
+              </select>
+            </div>
+            <div class="admin-checks">
+              <label><input id="admin-metadata-field-enabled" type="checkbox" /> Refresh selected book field</label>
+              <label><input id="admin-metadata-covers" type="checkbox" /> Refresh covers</label>
+              <label><input id="admin-metadata-merge" type="checkbox" /> Merge categories</label>
+              <label><input id="admin-metadata-review" type="checkbox" /> Review matches before applying</label>
+            </div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Save priority</button>
+          <button id="admin-metadata-inherit" class="btn btn-ghost" type="button" hidden>Use server defaults</button>
+        </form>
+        <form id="admin-metadata-schedule" aria-labelledby="admin-metadata-schedule-title" hidden>
+          <h3 id="admin-metadata-schedule-title">Scheduled refresh</h3>
+          <p id="admin-metadata-schedule-about">Work through the library in daily batches, starting over after the last title. Enve skips pending reviews and failed lookups. Every new match waits for your review.</p>
+          <label><input id="admin-metadata-schedule-enabled" type="checkbox" aria-describedby="admin-metadata-schedule-state" /> Run daily</label>
+          <div class="admin-grid">
+            <label>Start time (UTC)<input id="admin-metadata-schedule-time" type="time" step="60" required aria-describedby="admin-metadata-schedule-local" /></label>
+            <label>Titles per run<input id="admin-metadata-schedule-size" type="number" min="1" max="500" step="1" inputmode="numeric" required aria-describedby="admin-metadata-schedule-size-hint" /></label>
+          </div>
+          <p id="admin-metadata-schedule-local"></p>
+          <p id="admin-metadata-schedule-size-hint">Choose 1 to 500 titles. Enve skips a run if another refresh is in progress and pauses the schedule when metadata settings change.</p>
+          <p id="admin-metadata-schedule-state"></p>
+          <div class="dialog-actions">
+            <button class="btn btn-primary" type="submit">Save schedule</button>
+            <button id="admin-metadata-schedule-run" class="btn btn-ghost" type="button" aria-describedby="admin-metadata-schedule-run-hint">Run batch now</button>
+          </div>
+          <p id="admin-metadata-schedule-run-hint"></p>
+          <p id="admin-metadata-schedule-status" role="status"></p>
+        </form>
+        <section id="admin-metadata-jobs" aria-labelledby="admin-metadata-jobs-title" hidden>
+          <h3 id="admin-metadata-jobs-title">Metadata refresh jobs</h3>
+          <div class="dialog-actions">
+            <button id="admin-metadata-start" class="btn btn-primary" type="button" disabled>Refresh selected library</button>
+            <button id="admin-metadata-jobs-reload" class="btn btn-ghost" type="button">Check jobs</button>
+          </div>
+          <p id="admin-metadata-jobs-status" role="status"></p>
+          <ul id="admin-metadata-job-list" class="admin-list"></ul>
+          <div id="admin-metadata-job-detail" hidden></div>
+        </section>
+        <form id="admin-metadata-writeback" hidden>
+          <h3>Write metadata to disk</h3>
+          <p id="admin-writeback-intro">Apply these settings to future edits and scans on Grimmory's local book storage.</p>
+          <fieldset id="admin-writeback-original">
+            <legend>Write into original files</legend>
+            <div class="admin-checks" id="admin-writeback-formats"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Sidecar files</legend>
+            <div class="admin-checks" id="admin-writeback-sidecars"></div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Save writeback settings</button>
+          <div id="admin-writeback-run" hidden>
+            <p id="admin-writeback-summary"></p>
+            <progress id="admin-writeback-progress" aria-label="Writing sidecars" hidden></progress>
+            <div class="dialog-actions">
+              <button id="admin-writeback-all" class="btn btn-ghost" type="button" aria-describedby="admin-writeback-hint" disabled>Write all sidecars</button>
+              <button id="admin-writeback-retry" class="btn btn-ghost" type="button" aria-describedby="admin-writeback-hint" disabled>Retry failed</button>
+            </div>
+            <p id="admin-writeback-hint"></p>
+            <ul id="admin-writeback-issues" class="admin-list" aria-label="Sidecar problems" hidden></ul>
+          </div>
+          <p id="admin-writeback-status" role="status"></p>
+        </form>
+      </section>
+      <section id="admin-plugins" aria-label="Plugins" hidden>
+        <div id="admin-plugin-list-view">
+          <button id="admin-plugin-add" class="btn btn-primary" type="button">Add plugin</button>
+          <ul id="admin-plugin-list" class="admin-list"></ul>
+        </div>
+        <form id="admin-plugin-form" hidden>
+          <div class="admin-form-heading">
+            <h3 id="admin-plugin-heading">Add plugin</h3>
+            <button id="admin-plugin-back" class="btn btn-ghost" type="button">All plugins</button>
+          </div>
+          <label for="admin-plugin-address">Service URL</label>
+          <input id="admin-plugin-address" type="url" maxlength="1000" required />
+          <label for="admin-plugin-token">Authorization header</label>
+          <input id="admin-plugin-token" type="password" maxlength="4096" autocomplete="off" />
+          <label id="admin-plugin-clear-label" hidden><input id="admin-plugin-clear" type="checkbox" /> Clear stored authorization header</label>
+          <label><input id="admin-plugin-enabled" type="checkbox" checked /> Enabled</label>
+          <label hidden><input id="admin-plugin-allow-requests" type="checkbox" /> Allow book requests</label>
+          <label hidden><input id="admin-plugin-require-approval" type="checkbox" /> Require admin approval</label>
+          <div class="dialog-actions">
+            <button class="btn btn-primary" type="submit">Save plugin</button>
+            <button id="admin-plugin-check" class="btn btn-ghost" type="button" hidden>Test connection</button>
+            <button id="admin-plugin-remove" class="btn btn-ghost" type="button" hidden>Remove plugin</button>
+          </div>
+        </form>
+      </section>
+      <section id="admin-migration" aria-label="Migration" hidden></section>
+      <section id="admin-health" aria-label="Server health" hidden></section>
+      <section id="admin-backups" aria-label="Backups" hidden></section>
+      <section id="admin-activity" aria-label="Activity" hidden></section>
+      <section id="admin-requests" aria-label="Book requests" hidden>
+        <button class="btn btn-ghost" id="admin-requests-reload" type="button">Check for requests</button>
+        <div id="admin-acquisition" hidden>
+          <h3>Library requests</h3>
+          <details id="admin-destinations" hidden>
+            <summary>Request destinations</summary>
+            <form id="admin-destinations-form" aria-describedby="admin-destinations-hint">
+              <p id="admin-destinations-hint">Choose where new requests go. Existing requests keep their library.</p>
+              <div id="admin-destinations-kinds"></div>
+              <p id="admin-destinations-status" role="status"></p>
+              <div class="dialog-actions">
+                <button class="btn btn-primary" type="submit" disabled>Save destinations</button>
+                <button id="admin-destinations-discard" class="btn btn-ghost" type="button" hidden>Discard changes</button>
+                <button id="admin-destinations-reload" class="btn btn-ghost" type="button" hidden>Reload</button>
+              </div>
+            </form>
+          </details>
+          <p id="admin-acquisition-status" role="status"></p>
+          <ul id="admin-acquisition-list" class="admin-list"></ul>
+          <div id="admin-acquisition-problems" hidden>
+            <h4>Needs attention</h4>
+            <ul id="admin-acquisition-errors" class="admin-list"></ul>
+          </div>
+          <div id="admin-acquisition-transfers" hidden>
+            <h4>Transfers</h4>
+            <ul id="admin-acquisition-transfer-list" class="admin-list"></ul>
+          </div>
+          <div id="admin-acquisition-recent" hidden>
+            <h4>Recent</h4>
+            <ul id="admin-acquisition-recent-list" class="admin-list"></ul>
+          </div>
+          <h3>Plugin requests</h3>
+        </div>
+        <p id="admin-plugin-requests-status" role="status"></p>
+        <ul id="admin-requests-list" class="admin-list"></ul>
+      </section>
+    </dialog>
+
+    <dialog id="password-dialog" aria-labelledby="password-title">
+      <form id="password-form">
+        <h2 id="password-title">Change password</h2>
+        <label for="password-current">Current password</label>
+        <input id="password-current" type="password" autocomplete="current-password" required />
+        <label for="password-new">New password</label>
+        <input id="password-new" type="password" minlength="15" maxlength="72" autocomplete="new-password" required />
+        <p id="password-status" role="status"></p>
+        <div class="dialog-actions">
+          <button id="password-close" class="btn btn-ghost" type="button">Close</button>
+          <button class="btn btn-primary" type="submit">Save password</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="player-connect" aria-labelledby="player-connect-title">
+      <h2 id="player-connect-title">Connect Enve Book Player</h2>
+      <label for="player-connect-address">Server address</label>
+      <div class="connect-address">
+        <input id="player-connect-address" type="text" readonly spellcheck="false" autocomplete="off" aria-describedby="player-connect-note" />
+        <button id="player-connect-copy" class="btn btn-ghost" type="button" hidden>Copy</button>
+      </div>
+      <p id="player-connect-note" class="connect-note"></p>
+      <ol class="connect-steps">
+        <li>Open the connection settings in Enve Book Player.</li>
+        <li>Choose <strong>Enve Library</strong> and enter the server address.</li>
+        <li>Sign in with your Enve Library username and password.</li>
+      </ol>
+      <p id="player-connect-status" role="status"></p>
+      <form method="dialog" class="dialog-actions"><button class="btn btn-primary">Done</button></form>
+    </dialog>
+
+    <dialog id="delivery" class="admin-dialog" aria-labelledby="delivery-title">
+      <div class="admin-heading">
+        <h2 id="delivery-title">Book delivery</h2>
+        <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+      </div>
+      <p id="delivery-status" role="status"></p>
+      <section id="delivery-send-section" aria-label="Send a book" hidden>
+        <form id="delivery-send">
+          <label for="delivery-file">Book file</label>
+          <select id="delivery-file" required></select>
+          <label for="delivery-sender">Mail provider</label>
+          <select id="delivery-sender" required></select>
+          <label for="delivery-receiver">Recipient</label>
+          <select id="delivery-receiver" required></select>
+          <button class="btn btn-primary" type="submit">Queue email</button>
+        </form>
+      </section>
+      <details id="delivery-settings" open>
+        <summary>Delivery settings</summary>
+        <section aria-label="Saved recipients">
+          <form id="delivery-recipient-form">
+            <h3>Saved recipients</h3>
+            <label for="delivery-recipient-record">Recipient to edit</label>
+            <select id="delivery-recipient-record"></select>
+            <label for="delivery-recipient-name">Recipient name</label>
+            <input id="delivery-recipient-name" type="text" maxlength="100" required />
+            <label for="delivery-recipient-address">Recipient email</label>
+            <input id="delivery-recipient-address" type="email" maxlength="255" required />
+            <label><input id="delivery-recipient-default" type="checkbox" /> Preferred recipient</label>
+            <button class="btn btn-ghost" type="submit">Save recipient</button>
+            <button class="btn btn-ghost" id="delivery-recipient-remove" type="button" hidden>Remove recipient</button>
+          </form>
+        </section>
+        <section id="delivery-provider-section" aria-label="Mail providers" hidden>
+          <form id="delivery-provider-form">
+            <h3>Mail providers</h3>
+            <label for="delivery-provider-record">Provider to edit</label>
+            <select id="delivery-provider-record"></select>
+            <label for="delivery-provider-name">Provider name</label>
+            <input id="delivery-provider-name" type="text" maxlength="100" required />
+            <div class="admin-grid">
+              <label>SMTP host <input id="delivery-provider-host" type="text" maxlength="253" required /></label>
+              <label>Port <input id="delivery-provider-port" type="number" min="1" max="65535" required /></label>
+            </div>
+            <label for="delivery-provider-address">From address</label>
+            <input id="delivery-provider-address" type="email" maxlength="255" required />
+            <label><input id="delivery-provider-auth" type="checkbox" /> Authenticate to SMTP</label>
+            <label><input id="delivery-provider-tls" type="checkbox" checked /> Require STARTTLS</label>
+            <label for="delivery-provider-user">SMTP username</label>
+            <input id="delivery-provider-user" type="text" maxlength="255" autocomplete="off" />
+            <label for="delivery-provider-secret">SMTP password</label>
+            <input id="delivery-provider-secret" type="password" maxlength="1024" autocomplete="off" />
+            <label><input id="delivery-provider-shared" type="checkbox" /> Share with users who can email books</label>
+            <button class="btn btn-ghost" type="submit">Save provider</button>
+          </form>
+        </section>
+      </details>
+    </dialog>
+
+    <dialog id="collections" class="admin-dialog" aria-labelledby="collection-title">
+      <div class="admin-heading">
+        <h2 id="collection-title">Collections</h2>
+        <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+      </div>
+      <p id="collection-status" role="status"></p>
+      <section aria-label="Library collections">
+        <div id="collection-choices">
+          <button class="btn btn-primary" id="collection-new" type="button">New collection</button>
+          <ul id="collection-list" class="admin-list"></ul>
+        </div>
+        <form id="collection-edit" hidden>
+          <div class="admin-form-heading">
+            <h3 id="collection-form-title"></h3>
+            <button class="btn btn-ghost" id="collection-back" type="button">All collections</button>
+          </div>
+          <label for="collection-name">Name</label>
+          <input id="collection-name" type="text" maxlength="100" required />
+          <label id="collection-public-control" hidden><input id="collection-public" type="checkbox" /> Share with all library readers</label>
+          <button class="btn btn-primary" type="submit">Save collection</button>
+          <details id="collection-delete" hidden>
+            <summary>Remove collection</summary>
+            <label for="collection-confirm">Type its name to remove the collection.</label>
+            <input id="collection-confirm" type="text" autocomplete="off" />
+            <button class="btn btn-ghost" id="collection-remove" type="button" disabled>Remove collection</button>
+          </details>
+        </form>
+      </section>
+    </dialog>
+
+    <dialog id="library-tasks" aria-labelledby="library-tasks-title">
+      <h2 id="library-tasks-title">Scheduled scans</h2>
+      <p id="library-tasks-status" role="status"></p>
+      <div id="library-task-rows"></div>
+      <form method="dialog"><button class="btn btn-primary">Done</button></form>
+    </dialog>
+
+    <template id="tpl-library-task">
+      <form class="library-task">
+        <h3></h3>
+        <p class="task-last"></p>
+        <p class="task-next" hidden></p>
+        <label><span class="task-zone">Schedule in server time</span>
+          <input class="task-cron" type="text" maxlength="120" placeholder="0 30 3 * * *" spellcheck="false" />
+        </label>
+        <small>Second, minute, hour, day of month, month, day of week.</small>
+        <label><input class="task-enabled" type="checkbox" /> Run on a schedule</label>
+        <div class="dialog-actions">
+          <button class="task-run btn btn-ghost" type="button">Scan now</button>
+          <button class="btn btn-ghost" type="submit">Save schedule</button>
+        </div>
+        <p class="task-status" role="status"></p>
+      </form>
+    </template>
+    <dialog id="bookdrop" aria-labelledby="bookdrop-title">
+      <h2 id="bookdrop-title">BookDrop</h2>
+      <p id="bookdrop-total" class="bd-total" hidden></p>
+      <p id="bookdrop-note" class="bd-note" hidden>Enve copies selected files into your library and leaves the originals in the drop folder.</p>
+      <section id="bookdrop-scan" class="bd-panel" aria-label="Drop folder scan" hidden>
+        <p id="bookdrop-scan-state" class="bd-panel-title" role="status"></p>
+        <p id="bookdrop-scan-counts" class="bd-panel-counts"></p>
+        <p id="bookdrop-scan-message" class="bd-panel-message" hidden></p>
+        <details id="bookdrop-scan-issues" class="bd-issues" hidden><summary></summary><ul></ul></details>
+      </section>
+      <section id="bookdrop-result" class="bd-panel" aria-label="Last import" hidden>
+        <p id="bookdrop-result-summary" class="bd-panel-title" role="status"></p>
+        <details id="bookdrop-result-issues" class="bd-issues" hidden><summary></summary><ul></ul></details>
+      </section>
+      <p id="bookdrop-status" role="status"></p>
+      <button id="bookdrop-retry" class="btn btn-ghost" type="button" hidden>Try again</button>
+      <form id="bookdrop-form">
+        <label for="bookdrop-target">Library folder</label>
+        <select id="bookdrop-target" required></select>
+        <label id="bookdrop-select-row" hidden><input id="bookdrop-select-page" type="checkbox" /> Select this page</label>
+        <p id="bookdrop-changed" class="bd-changed" hidden>
+          <span>New scan results are ready. Your selection is kept until you refresh.</span>
+          <button id="bookdrop-refresh" class="btn btn-ghost btn-small" type="button">Refresh list</button>
+        </p>
+        <div id="bookdrop-files"></div>
+        <div class="dialog-actions" id="bookdrop-pages" hidden>
+          <button id="bookdrop-previous" class="btn btn-ghost" type="button" disabled>Previous</button>
+          <button id="bookdrop-next" class="btn btn-ghost" type="button" disabled>Next</button>
+        </div>
+        <div class="dialog-actions">
+          <button id="bookdrop-close" class="btn btn-ghost" type="button">Close</button>
+          <button id="bookdrop-rescan" class="btn btn-ghost" type="button">Rescan folder</button>
+          <button id="bookdrop-import" class="btn btn-primary" type="submit" disabled>Review selected</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="admin-dialog" id="book-match"></dialog>
+    <dialog class="admin-dialog" id="quick-match" aria-labelledby="quick-heading">
+      <form>
+        <h2 id="quick-heading">Quick Match</h2>
+        <p id="quick-summary"></p>
+        <label for="quick-provider">Metadata provider</label>
+        <select id="quick-provider" required></select>
+        <label><input id="quick-details" type="checkbox" /> Replace existing details</label>
+        <label><input id="quick-cover" type="checkbox" /> Replace existing covers</label>
+        <p id="quick-policy"></p>
+        <p id="quick-status" role="status"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Start Quick Match</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="admin-dialog" id="embedded-metadata" aria-label="Write metadata to file"></dialog>
+    <dialog id="metadata-editor" class="admin-dialog" aria-labelledby="metadata-heading">
+      <form id="metadata-form">
+        <h2 id="metadata-heading">Edit catalog metadata</h2>
+        <label for="metadata-title">Title</label>
+        <input id="metadata-title" maxlength="300" required />
+        <label for="metadata-subtitle">Subtitle</label>
+        <input id="metadata-subtitle" maxlength="300" />
+        <label for="metadata-publisher">Publisher</label>
+        <input id="metadata-publisher" maxlength="240" />
+        <label for="metadata-series">Series</label>
+        <input id="metadata-series" maxlength="240" />
+        <label for="metadata-seriesNumber">Volume number</label>
+        <input id="metadata-seriesNumber" type="number" min="0" max="100000" step="any" inputmode="decimal" />
+        <label for="metadata-seriesTotal">Books in series</label>
+        <input id="metadata-seriesTotal" type="number" min="1" max="1000000" step="1" inputmode="numeric" />
+        <label for="metadata-description">Description</label>
+        <textarea id="metadata-description" maxlength="10000" rows="5"></textarea>
+        <p id="metadata-list-help"><small>Enter one name, tag or genre per line.</small></p>
+        <label for="metadata-authors">Authors</label>
+        <textarea id="metadata-authors" maxlength="9680" rows="2" aria-describedby="metadata-list-help"></textarea>
+        <label for="metadata-narrators" hidden>Narrators</label>
+        <textarea id="metadata-narrators" maxlength="9680" rows="2" aria-describedby="metadata-list-help" hidden></textarea>
+        <label for="metadata-tags">Tags</label>
+        <textarea id="metadata-tags" maxlength="9680" rows="2" aria-describedby="metadata-list-help"></textarea>
+        <label for="metadata-genres">Genres</label>
+        <textarea id="metadata-genres" maxlength="9680" rows="2" aria-describedby="metadata-list-help"></textarea>
+        <details id="metadata-comic-credits" hidden>
+          <summary>Comic credits</summary>
+          <button id="comic-credits-read" type="button" class="btn btn-ghost btn-small">Fill empty credits from file</button>
+          <p id="comic-credits-status" role="status"></p>
+          <div id="metadata-comic-roles"></div>
+        </details>
+        <div id="metadata-remove-ratings" class="admin-checks" hidden></div>
+        <details id="metadata-protection" hidden>
+          <summary>Protect metadata fields</summary>
+          <p>Checked fields keep their values during refreshes, bulk edits and imports. You can still edit them here.</p>
+          <div id="metadata-locks" class="admin-checks"></div>
+        </details>
+        <p id="metadata-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" id="metadata-close" type="button">Cancel</button>
+          <button class="btn btn-ghost" id="metadata-plugin-open" type="button" hidden>Search metadata plugins</button>
+          <button class="btn btn-primary" type="submit">Save metadata</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="metadata-plugin-dialog" class="admin-dialog" aria-labelledby="metadata-plugin-title">
+      <div class="admin-heading">
+        <h2 id="metadata-plugin-title">Search metadata plugins</h2>
+        <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+      </div>
+      <section aria-label="Plugin search">
+        <form id="metadata-plugin-search">
+          <label for="metadata-plugin-provider">Plugin</label>
+          <select id="metadata-plugin-provider" required></select>
+          <label for="metadata-plugin-query">Title or ISBN</label>
+          <input id="metadata-plugin-query" maxlength="250" required />
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <p id="metadata-plugin-status" role="status"></p>
+        <ul id="metadata-plugin-results" class="admin-list"></ul>
+        <form id="metadata-plugin-fields" hidden>
+          <h3 id="metadata-plugin-result-title"></h3>
+          <div id="metadata-plugin-values"></div>
+          <button class="btn btn-primary" type="submit">Use selected fields</button>
+        </form>
+      </section>
+    </dialog>
+
+    <dialog id="book-requests" class="admin-dialog" aria-labelledby="book-requests-title">
+      <div class="admin-heading">
+        <h2 id="book-requests-title">Book requests</h2>
+        <form method="dialog"><button class="btn btn-ghost" aria-label="Close book requests">Close</button></form>
+      </div>
+      <section id="acquisition" aria-labelledby="acquisition-title" hidden>
+        <h3 id="acquisition-title">Find a book</h3>
+        <form id="acquisition-search">
+          <label for="acquisition-indexer">Indexer</label>
+          <select id="acquisition-indexer" required></select>
+          <div class="acquisition-picks">
+            <div id="acquisition-kind-pick">
+              <label for="acquisition-kind">Edition</label>
+              <select id="acquisition-kind" required></select>
+            </div>
+            <div id="acquisition-library-pick">
+              <label for="acquisition-library">Library</label>
+              <select id="acquisition-library" required></select>
+            </div>
+          </div>
+          <p id="acquisition-target" hidden></p>
+          <label for="acquisition-query">Book title or ISBN</label>
+          <input id="acquisition-query" maxlength="160" required />
+          <button class="btn btn-primary" type="submit">Search indexer</button>
+        </form>
+        <p id="acquisition-status" role="status"></p>
+        <ul id="acquisition-results" class="admin-list"></ul>
+        <h3>Library request history</h3>
+        <ul id="acquisition-history" class="admin-list"></ul>
+      </section>
+      <section id="book-request-plugin-search" aria-label="Search providers">
+        <form id="book-requests-form" hidden>
+          <label for="book-requests-provider">Provider</label>
+          <select id="book-requests-provider" required></select>
+          <label for="book-requests-query">Title or ISBN</label>
+          <input id="book-requests-query" maxlength="200" required />
+          <button class="btn btn-primary" type="submit">Search providers</button>
+        </form>
+        <p id="book-requests-status" role="status"></p>
+        <ul id="book-requests-results" class="admin-list"></ul>
+      </section>
+      <section id="book-request-plugin-history" aria-labelledby="book-requests-history-title">
+        <h3 id="book-requests-history-title">Your requests</h3>
+        <p id="book-requests-quota"></p>
+        <ul id="book-requests-history" class="admin-list"></ul>
+      </section>
+    </dialog>
+
+    <dialog id="reading-history" aria-labelledby="history-title">
+      <form method="dialog">
+        <h2 id="history-title">Reading history</h2>
+        <button class="btn btn-ghost btn-small">Close</button>
+      </form>
+      <p id="history-book"></p>
+      <ol id="history-entries"></ol>
+      <footer>
+        <button class="btn btn-ghost btn-small" id="history-newer" type="button">Newer</button>
+        <span id="history-count" role="status"></span>
+        <button class="btn btn-ghost btn-small" id="history-older" type="button">Older</button>
+      </footer>
+    </dialog>
+    <dialog id="cover-dialog" aria-labelledby="cover-dialog-title" aria-describedby="cover-dialog-book">
+      <form method="dialog" class="cover-dialog-heading">
+        <h2 id="cover-dialog-title">Manage cover</h2>
+        <button id="cover-close" class="btn btn-ghost btn-small">Close</button>
+      </form>
+      <p id="cover-dialog-book"></p>
+      <div class="cover-compare">
+        <figure>
+          <div id="cover-current" class="cover">
+            <img alt="" />
+            <span class="cover-fallback" aria-hidden="true"></span>
+          </div>
+          <figcaption id="cover-current-label">Current</figcaption>
+        </figure>
+        <figure>
+          <div id="cover-preview" class="cover cover-missing">
+            <img alt="" />
+            <span class="cover-fallback" aria-hidden="true">No image chosen</span>
+          </div>
+          <figcaption id="cover-preview-label">New</figcaption>
+        </figure>
+      </div>
+      <label for="cover-file">Replacement image</label>
+      <input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="cover-hint" />
+      <p id="cover-hint" class="cover-hint"></p>
+      <details id="cover-search" class="cover-search" hidden>
+        <summary>Find a cover on Open Library</summary>
+        <form id="cover-search-form" class="cover-search-form">
+          <p id="cover-search-note" class="cover-hint">Search sends the title and author or just the ISBN to Open Library.</p>
+          <div class="cover-search-fields">
+            <label for="cover-search-title">Title or ISBN</label>
+            <input id="cover-search-title" type="text" maxlength="200" autocomplete="off" enterkeyhint="search" aria-describedby="cover-search-note" />
+            <label for="cover-search-author">Author <span>optional</span></label>
+            <input id="cover-search-author" type="text" maxlength="200" autocomplete="off" enterkeyhint="search" />
+          </div>
+          <div class="cover-search-actions">
+            <button id="cover-search-stop" class="btn btn-ghost btn-small" type="button" hidden>Stop</button>
+            <button id="cover-search-submit" class="btn btn-ghost btn-small" type="submit">Search</button>
+          </div>
+        </form>
+        <section id="cover-search-results" class="cover-search-results" aria-labelledby="cover-search-heading" hidden>
+          <div class="cover-search-head">
+            <h3 id="cover-search-heading"></h3>
+            <button id="cover-search-back" class="bare" type="button" hidden>Back to results</button>
+          </div>
+          <ul id="cover-search-grid" class="cover-search-grid" aria-labelledby="cover-search-heading"></ul>
+          <div class="cover-search-foot">
+            <span id="cover-search-progress"></span>
+            <button id="cover-search-more" class="bare" type="button" hidden>Next covers</button>
+            <button id="cover-search-retry" class="bare" type="button" hidden>Load previews</button>
+          </div>
+        </section>
+        <div id="cover-search-selection" class="cover-search-selection" hidden>
+          <p id="cover-search-chosen"></p>
+          <a id="cover-search-source" class="bare" target="_blank" rel="noopener noreferrer">View on Open Library</a>
+          <button id="cover-search-editions" class="btn btn-ghost btn-small" type="button">More covers for this book</button>
+          <button id="cover-search-clear" class="btn btn-ghost btn-small" type="button">Clear</button>
+        </div>
+        <p id="cover-search-status" class="cover-status" role="status"></p>
+      </details>
+      <p id="cover-status" class="cover-status" role="status"></p>
+      <div class="cover-dialog-actions">
+        <button id="cover-reset" class="btn btn-ghost btn-small" type="button" hidden></button>
+        <button id="cover-search-compare" class="btn btn-ghost btn-small" type="button" hidden>Compare</button>
+        <button id="cover-save" class="btn btn-primary btn-small" type="button" disabled>Save cover</button>
+      </div>
+    </dialog>
+    <dialog id="opds-editor" aria-labelledby="opds-title">
+      <div class="reader-connections-heading">
+        <h2 id="opds-title">Reader connections</h2>
+        <button id="opds-close" class="btn btn-ghost btn-small" type="button">Close</button>
+      </div>
+      <label for="device-kind">Reader protocol</label>
+      <select id="device-kind"></select>
+      <p><a id="opds-url"></a></p>
+      <p id="ko-download" hidden><a href="generated/enve.koplugin.zip" download>Download the Enve plugin</a>
+        for browsing, reading history and EPUB highlights. Extract it into KOReader’s plugins folder, restart and sign in under Progress sync.
+        Already copied books to the reader? Choose Binary matching and open Browse library → Find books on device with a catalog key.</p>
+      <div id="kobo-help" hidden>
+        <p id="kobo-local">This address only works on this computer. Set PUBLIC_ORIGIN to an address your Kobo can reach, then open Enve there before pairing.</p>
+        <details>
+          <summary>Pair a Kobo over USB</summary>
+          <ol>
+            <li>Select Kobo shelves below and create a device key. Copy the private setup line.</li>
+            <li>Connect the reader over USB. Back up <code>.kobo/Kobo/Kobo eReader.conf</code> and open it in a text editor.</li>
+            <li>Under <code>[OneStoreServices]</code>, replace the existing <code>api_endpoint</code> line. Save the file and eject the reader.</li>
+            <li>Sync over Wi-Fi, then refresh status here. Renew the key before it expires to keep the same address.</li>
+          </ol>
+        </details>
+      </div>
+      <template id="kobo-renewal">
+        <button type="button" class="btn btn-ghost btn-small">Renew</button>
+        <form hidden>
+          <strong></strong>
+          <p>Keep this sync address for 30 days from today. If someone else has the address, revoke it instead.</p>
+          <label>Library password<input type="password" autocomplete="current-password" required /></label>
+          <div role="status"></div>
+          <div class="dialog-actions">
+            <button type="reset" class="btn btn-ghost btn-small">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-small">Renew key</button>
+          </div>
+        </form>
+      </template>
+      <section id="kobo-store" aria-labelledby="kobo-store-title" hidden>
+        <div id="kobo-store-bar">
+          <h3 id="kobo-store-title">Kobo Store <span>· optional, per device</span></h3>
+          <button id="kobo-store-refresh" class="btn btn-ghost btn-small" type="button">Refresh status</button>
+        </div>
+        <p id="kobo-store-note">
+          Off by default. Turning it on lets Enve pass that device’s Kobo authorization and store requests to Kobo,
+          so purchased books and Kobo Plus titles can sync alongside your Enve library. Kobo decides what the store
+          returns. If the store fails, your Enve library keeps syncing.
+        </p>
+        <p id="kobo-store-status" role="status"></p>
+      </section>
+      <div id="opds-keys"></div>
+      <p id="opds-status" role="status"></p>
+      <div id="opds-new" hidden>
+        <p>Username <code>enve</code></p>
+        <p>Password <code id="opds-new-password"></code></p>
+        <p>Save this key now. It is shown once.</p>
+      </div>
+      <section id="kobo-setup" hidden>
+        <strong>Save your private Kobo setup line</strong>
+        <p>Replace <code>api_endpoint</code> under <code>[OneStoreServices]</code> in <code>.kobo/Kobo/Kobo eReader.conf</code>. This line is available only now.</p>
+        <input id="kobo-endpoint" aria-label="Private Kobo setup line" readonly hidden />
+        <div class="dialog-actions">
+          <button id="kobo-reveal" class="btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="kobo-endpoint">Show line</button>
+          <button id="kobo-copy" class="btn btn-primary btn-small" type="button">Copy setup line</button>
+        </div>
+        <p id="kobo-copy-status" role="status"></p>
+      </section>
+      <details id="kobo-shelves" hidden>
+        <summary>Kobo shelves <span id="kobo-shelves-count"></span></summary>
+        <p id="kobo-shelves-note">
+          The next sync adds books whose main file is an EPUB. Books you added directly to the Kobo collection stay.
+        </p>
+        <form id="kobo-shelves-form">
+          <div id="kobo-shelves-list">
+            <fieldset id="kobo-shelves-collections">
+              <legend>Collections</legend>
+            </fieldset>
+            <fieldset id="kobo-shelves-smart">
+              <legend>Smart shelves</legend>
+            </fieldset>
+          </div>
+          <p id="kobo-shelves-status" role="status"></p>
+          <div class="dialog-actions">
+            <button id="kobo-shelves-save" class="btn btn-primary btn-small" type="submit" disabled>Save shelves</button>
+          </div>
+        </form>
+      </details>
+      <details id="kobo-marks" hidden>
+        <summary>Highlights &amp; notes <span id="kobo-marks-mode"></span></summary>
+        <form id="kobo-marks-form">
+          <dl id="kobo-marks-flow">
+            <div>
+              <dt>From Kobo</dt>
+              <dd>Imported automatically</dd>
+            </div>
+            <div>
+              <dt>To Kobo</dt>
+              <dd id="kobo-marks-outbound">Off</dd>
+            </div>
+          </dl>
+          <label id="kobo-marks-option">
+            <input id="kobo-send-marks" type="checkbox" aria-describedby="kobo-marks-hint" disabled />
+            <span>Send my Enve highlights, notes and bookmarks to paired Kobos</span>
+          </label>
+          <p id="kobo-marks-hint">
+            This includes private marks you already have. Turn it off to stop sharing new marks.
+            Linked marks keep syncing edits and deletions. Both directions need a matching KEPUB from Enve.
+          </p>
+          <p id="kobo-marks-status" role="status"></p>
+          <div class="dialog-actions">
+            <button id="kobo-marks-save" class="btn btn-primary btn-small" type="submit" disabled>Save</button>
+          </div>
+        </form>
+      </details>
+      <details id="kobo-progress" hidden>
+        <summary>Progress &amp; status <span id="kobo-progress-mode"></span></summary>
+        <form id="kobo-progress-form">
+          <label class="kobo-progress-option">
+            <input id="kobo-two-way" type="checkbox" aria-describedby="kobo-two-way-hint" disabled />
+            <span>Share my reading position between Enve and Kobo</span>
+          </label>
+          <p id="kobo-two-way-hint" class="kobo-progress-hint">
+            Status changes you make in Enve also reach each Kobo without moving its bookmark.
+            Turn this off to keep your Kobo’s place and pause status updates from Enve.
+          </p>
+          <label class="kobo-progress-option">
+            <input id="kobo-auto-status" type="checkbox" aria-describedby="kobo-auto-status-hint" disabled />
+            <span>Update reading status from Kobo progress</span>
+          </label>
+          <p id="kobo-auto-status-hint" class="kobo-progress-hint">
+            Kobo can mark a book as Reading or Read even when position sharing is off.
+            Books on hold, abandoned or skimmed keep their status.
+          </p>
+          <fieldset id="kobo-progress-thresholds" disabled>
+            <legend class="visually-hidden">Status thresholds</legend>
+            <label>
+              <span>Reading at</span>
+              <input id="kobo-reading-threshold" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required />
+              <span aria-hidden="true">%</span>
+            </label>
+            <label>
+              <span>Read at</span>
+              <input id="kobo-finished-threshold" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required />
+              <span aria-hidden="true">%</span>
+            </label>
+          </fieldset>
+          <p class="kobo-progress-hint">Only this account. Highlights, listening and reading time are not affected.</p>
+          <p id="kobo-progress-status" role="status"></p>
+          <div class="dialog-actions">
+            <button id="kobo-progress-save" class="btn btn-primary btn-small" type="submit" disabled>Save</button>
+          </div>
+        </form>
+      </details>
+      <details id="kobo-delivery" hidden></details>
+      <details id="kobo-replacements" hidden>
+        <summary>Replaced books <span id="kobo-replacements-count"></span></summary>
+        <p id="kobo-replacements-note">
+          Progress and highlights pause for each book below. Check that only the new copy is on the named Kobo
+          and that it opens. Then confirm here and sync the Kobo again.
+        </p>
+        <div id="kobo-replacements-bar">
+          <p id="kobo-replacements-status" role="status" tabindex="-1"></p>
+          <button id="kobo-replacements-refresh" class="btn btn-ghost btn-small" type="button">Refresh</button>
+        </div>
+        <ul id="kobo-replacements-list"></ul>
+        <div class="dialog-actions">
+          <button id="kobo-replacements-more" class="btn btn-ghost btn-small" type="button" hidden>Show more</button>
+        </div>
+      </details>
+      <template id="tpl-kobo-replacement">
+        <li>
+          <h3 class="kobo-replacement-title"></h3>
+          <p class="kobo-replacement-device"></p>
+          <ol class="kobo-replacement-steps">
+            <li class="done"><span>New copy downloaded</span> <time></time></li>
+            <li><span>Old copy removed</span> <span>Not confirmed</span></li>
+          </ol>
+          <label class="kobo-replacement-check">
+            <input type="checkbox" />
+            <span></span>
+          </label>
+          <div class="dialog-actions">
+            <button class="btn btn-primary btn-small kobo-replacement-confirm" type="button" disabled>Confirm replacement</button>
+          </div>
+        </li>
+      </template>
+      <details id="kobo-activity" hidden>
+        <summary>Kobo sync history <span id="kobo-activity-latest"></span></summary>
+        <div id="kobo-activity-filters">
+          <select id="kobo-activity-device" aria-label="Filter history by Kobo"></select>
+          <label><input type="checkbox" id="kobo-activity-failures" /> Failures only</label>
+        </div>
+        <div id="kobo-activity-bar">
+          <p id="kobo-activity-status" role="status"></p>
+          <button id="kobo-activity-refresh" class="btn btn-ghost btn-small" type="button">Refresh</button>
+        </div>
+        <ol id="kobo-activity-list"></ol>
+      </details>
+      <form id="opds-form">
+        <label id="ko-catalog-option" hidden><input type="checkbox" id="ko-catalog" />
+          Allow this key to browse my library and download permitted books</label>
+        <label for="opds-label">Device name</label>
+        <input id="opds-label" maxlength="80" required />
+        <label for="opds-password">Library password</label>
+        <input id="opds-password" type="password" autocomplete="current-password" required />
+        <div class="dialog-actions">
+          <button class="btn btn-primary" type="submit">Create device key</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="link-koreader" aria-labelledby="link-koreader-title">
+      <form id="link-koreader-form">
+        <h2 id="link-koreader-title">Link to KOReader</h2>
+        <p id="link-koreader-file"></p>
+        <div id="koreader-links" aria-live="polite"></div>
+        <label for="link-koreader-method">Use the same document matching method as your reader</label>
+        <select id="link-koreader-method">
+          <option value="binary">Binary</option>
+          <option value="filename">Filename</option>
+        </select>
+        <small id="koreader-precision"></small>
+        <details id="koreader-plugin">
+          <summary>Sync highlights and notes</summary>
+          <p>Extract <a href="generated/enve.koplugin.zip" download>the Enve plugin</a> into KOReader’s plugins folder and restart KOReader. Sign in under Progress sync, then enable highlights for your matching method above.</p>
+          <p>Choose Enve Library in the reader menu. Edits and deletions sync both ways. Unplaced highlights stay in Notebook for review.</p>
+        </details>
+        <p id="link-koreader-status" role="status"></p>
+        <div class="dialog-actions">
+          <button id="link-koreader-close" class="btn btn-ghost" type="button">Close</button>
+          <button class="btn btn-primary" type="submit">Link this edition</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="journal-editor" aria-labelledby="journal-title">
+      <h2 id="journal-title">Journal entries</h2>
+      <p id="journal-book"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" id="journal-trash" type="button" aria-pressed="false">Show trash</button>
+        <button class="btn btn-ghost" id="journal-import" type="button">Import notes</button>
+        <button class="btn btn-ghost" id="journal-close" type="button">Close</button>
+      </div>
+      <p id="journal-error" role="alert" hidden></p>
+      <section id="journal-items" aria-label="Journal entries"></section>
+      <button id="journal-more" class="btn btn-ghost btn-small" type="button" hidden>More entries</button>
+      <section id="journal-import-panel" hidden>
+        <label for="journal-import-file">Book Club JSON or notebook Markdown</label>
+        <input id="journal-import-file" type="file" accept=".json,.md,.markdown" />
+        <label for="journal-import-title">Title in the export</label>
+        <select id="journal-import-title" disabled></select>
+        <p id="journal-import-summary" role="status"></p>
+        <ul id="journal-import-entries"></ul>
+        <div class="dialog-actions">
+          <button id="journal-import-check" class="btn btn-ghost" type="button" disabled>Check entries</button>
+          <button id="journal-import-apply" class="btn btn-primary" type="button" disabled>Import checked entries</button>
+          <button id="journal-import-next" class="btn btn-ghost" type="button" hidden>Next entries</button>
+        </div>
+      </section>
+      <form id="journal-edit-form">
+        <label for="journal-entry">Journal note</label>
+        <textarea id="journal-entry" required maxlength="16000" rows="4"></textarea>
+        <label for="journal-quote">Quoted passage</label>
+        <textarea id="journal-quote" maxlength="4000" rows="2"></textarea>
+        <div class="dialog-actions">
+          <button id="journal-cancel-edit" class="btn btn-ghost" type="button" hidden>Cancel edit</button>
+          <button class="btn btn-primary" type="submit">Save entry</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="audio-export" aria-labelledby="audio-export-title">
+      <h2 id="audio-export-title">Audiobook export</h2>
+      <p id="audio-export-status" role="status"></p>
+      <progress id="audio-export-progress" max="100" aria-label="Export progress" hidden></progress>
+      <div class="dialog-actions">
+        <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+        <button id="audio-export-cancel" class="btn btn-ghost" type="button" hidden>Cancel export</button>
+        <a id="audio-export-download" class="btn btn-primary" hidden>Download M4B</a>
+      </div>
+    </dialog>
+
+    <dialog id="audio-options" aria-labelledby="audio-options-title">
+      <form method="dialog">
+        <h2 id="audio-options-title">Audiobook options</h2>
+        <label for="audio-rate">Playback speed</label>
+        <select id="audio-rate">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="1.75">1.75×</option>
+          <option value="2">2×</option>
+          <option value="2.5">2.5×</option>
+          <option value="3">3×</option>
+        </select>
+        <label for="audio-sleep">Sleep timer</label>
+        <select id="audio-sleep">
+          <option value="0">Off</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+        </select>
+        <p id="audio-sleep-label" role="status"></p>
+        <label for="audio-chapter">Chapter</label>
+        <select id="audio-chapter"></select>
+        <button id="audio-replay" class="btn btn-ghost" type="button">Replay 15 seconds</button>
+        <h3>Bookmarks</h3>
+        <div id="audio-bookmarks"></div>
+        <div class="dialog-actions">
+          <button id="audio-bookmark" type="button" class="btn btn-ghost">Bookmark this time</button>
+          <button class="btn btn-primary">Done</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reading-goal-editor" aria-labelledby="reading-goal-editor-title">
+      <form id="reading-goal-form">
+        <h2 id="reading-goal-editor-title">Reading goal</h2>
+        <label for="reading-goal-target">Books to finish this year</label>
+        <input id="reading-goal-target" type="number" inputmode="numeric" min="1" max="1000" required />
+        <p id="reading-goal-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-reading-goal">Cancel</button>
+          <button type="button" class="btn btn-ghost" id="remove-reading-goal">Clear goal</button>
+          <button type="submit" class="btn btn-primary">Save goal</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="activity-insights" class="activity-insights" aria-labelledby="activity-insights-title" aria-describedby="activity-insights-status">
+      <div class="ai-sheet">
+        <header class="ai-head">
+          <div>
+            <p class="ai-kicker">Your history</p>
+            <h2 id="activity-insights-title">Reading and listening</h2>
+            <p id="activity-insights-status" class="ai-status" role="status"></p>
+          </div>
+          <button id="close-activity-insights" class="btn-icon" type="button" aria-label="Close activity">✕</button>
+        </header>
+        <div class="ai-controls">
+          <fieldset class="ai-segment">
+            <legend>Period</legend>
+            <label><input type="radio" name="activity-insights-range" value="7" /><span>7 days</span></label>
+            <label><input type="radio" name="activity-insights-range" value="30" checked /><span>30 days</span></label>
+            <label><input type="radio" name="activity-insights-range" value="90" /><span>90 days</span></label>
+            <label><input type="radio" name="activity-insights-range" value="365" /><span>365 days</span></label>
+          </fieldset>
+          <fieldset class="ai-segment">
+            <legend>Charts</legend>
+            <label><input type="radio" name="activity-insights-mode" value="both" checked /><span>Both</span></label>
+            <label><input type="radio" name="activity-insights-mode" value="reading" /><span>Reading</span></label>
+            <label><input type="radio" name="activity-insights-mode" value="listening" /><span>Listening</span></label>
+          </fieldset>
+        </div>
+        <div id="activity-insights-content" class="ai-content">
+          <div id="activity-insights-failure" class="ai-message" role="alert" hidden>
+            <p id="activity-insights-failure-text"></p>
+            <button id="retry-activity-insights" class="btn btn-ghost btn-small" type="button">Try again</button>
+          </div>
+          <p id="activity-insights-empty" class="ai-message" hidden></p>
+          <div id="activity-insights-body" class="ai-body" hidden>
+            <dl id="activity-insights-summary" class="ai-summary"></dl>
+            <section class="ai-calendar" aria-labelledby="activity-insights-month">
+              <div class="ai-month">
+                <button id="activity-insights-previous-month" class="btn-icon" type="button" aria-label="Previous month">‹</button>
+                <h3 id="activity-insights-month"></h3>
+                <button id="activity-insights-next-month" class="btn-icon" type="button" aria-label="Next month">›</button>
+              </div>
+              <table role="grid" aria-labelledby="activity-insights-month" aria-describedby="activity-insights-keys">
+                <thead><tr id="activity-insights-weekdays"></tr></thead>
+                <tbody id="activity-insights-days"></tbody>
+              </table>
+              <p id="activity-insights-keys" class="visually-hidden">Use arrow keys to move between days, Page Up and Page Down to change month, Home and End for the start and end of the week.</p>
+              <div id="activity-insights-legend" class="ai-legend"></div>
+              <div id="activity-insights-day" class="ai-selected" aria-live="polite"></div>
+            </section>
+            <section class="ai-genres" aria-labelledby="activity-insights-genres-title">
+              <h3 id="activity-insights-genres-title">Genre trends</h3>
+              <p id="activity-insights-genre-note" class="ai-note"></p>
+              <ul id="activity-insights-genres" class="ai-genre-list"></ul>
+            </section>
+            <section id="activity-insights-rhythm" class="ai-rhythm" aria-labelledby="activity-insights-rhythm-title">
+              <div class="ai-section-head">
+                <h3 id="activity-insights-rhythm-title">When you read and listen</h3>
+                <p class="ai-key" aria-hidden="true"><span class="ai-key-reading">Reading</span><span class="ai-key-listening">Listening</span></p>
+              </div>
+              <p id="activity-insights-rhythm-empty" class="ai-note" hidden></p>
+              <div id="activity-insights-rhythm-charts" class="ai-rhythm-charts">
+                <div class="ai-rhythm-part">
+                  <h4 id="activity-insights-hours-title">Time of day</h4>
+                  <p class="ai-note">Total for each hour, in your time zone.</p>
+                  <dl id="activity-insights-hour-facts" class="ai-facts"></dl>
+                  <div class="ai-hour-chart">
+                    <ol id="activity-insights-hours" class="ai-hours" aria-labelledby="activity-insights-hours-title"></ol>
+                    <div id="activity-insights-hour-ticks" class="ai-hour-ticks" aria-hidden="true"></div>
+                  </div>
+                </div>
+                <div class="ai-rhythm-part">
+                  <h4 id="activity-insights-weekday-title">Day of week</h4>
+                  <p class="ai-note">Daily averages include days with no activity.</p>
+                  <dl id="activity-insights-weekday-facts" class="ai-facts"></dl>
+                  <ol id="activity-insights-weekday-list" class="ai-weekday-list" aria-labelledby="activity-insights-weekday-title"></ol>
+                </div>
+              </div>
+            </section>
+          </div>
+          <section id="activity-insights-finishes" class="ai-finishes" aria-labelledby="activity-insights-finishes-title" hidden>
+            <h3 id="activity-insights-finishes-title">Finished books</h3>
+            <p id="activity-insights-finish-note" class="ai-note"></p>
+            <dl id="activity-insights-finish-facts" class="ai-facts"></dl>
+            <ol id="activity-insights-months" class="ai-months" aria-labelledby="activity-insights-finishes-title"></ol>
+          </section>
+        </div>
+      </div>
+    </dialog>
 
     <template id="tpl-hearth-card"
       ><article class="feature">

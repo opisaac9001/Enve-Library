@@ -1,0 +1,52 @@
+#comic-credits dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  max-width: 68ch;
+}
+#comic-credits dt {
+  color: var(--text-dim);
+}
+#comic-credits dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#metadata-comic-credits summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+#metadata-comic-roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 18px;
+  margin-top: 8px;
+}
+#metadata-comic-roles label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+#metadata-comic-roles [hidden] {
+  display: none;
+}
+@media (min-width: 640px) {
+  #metadata-comic-roles {
+    grid-template-columns: 140px minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  #metadata-comic-roles label {
+    margin-top: 0;
+  }
+}
+#comic-credits-read {
+  margin-top: 12px;
+}
+#comic-credits-status {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+#comic-credits-status:empty {
+  display: none;
+}

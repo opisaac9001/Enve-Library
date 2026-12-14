@@ -1,6 +1,6 @@
 # Enve Library
 
-Use the workspace instructions and work on main. The active service is a Node.js application with native SQLite storage. Browser modules in web/ and the mobile apps share /api/v1. Grimmory owns the catalog, user authentication, library permissions and media. Keep the upstream token pair private. Never commit database, environment or credential files.
+Use the workspace instructions and work on main. Enve Library is a standalone Node.js service with SQLite accounts, catalog and permissions, and managed media files. Browser modules in web/ and the mobile apps share /api/v1. Maintain the optional Grimmory integration during migration and keep its access grants private. Never commit database, environment or credential files.
 
 Read README.md and VERIFICATION.md. Run node --test test/*.test.mjs after changes. Validate Compose with docker-compose config -q. Exercise affected browser workflows at desktop and phone widths. Check mobile contracts against both Enve Book Player clients. Preserve Hearth, Discover, Listen, Clubs and Notebook order, their phone tab bar and the dark brown and parchment color schemes.
 

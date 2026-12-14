@@ -1,5 +1,8 @@
-import { mkdir, readFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
+import { createWriteStream } from 'node:fs'
+import { pipeline } from 'node:stream/promises'
+import { ZipFile } from 'yazl'
 
 function replaceOnce(source, pattern, replacement) {
   const output = source.replace(pattern, replacement)
@@ -43,6 +46,16 @@ const isolatePublication = {
 }
 
 await mkdir('web/generated', { recursive: true })
+const plugin = new ZipFile()
+for (const file of [
+  '_meta.lua', 'main.lua', 'enve_highlights.lua', 'enve_catalog.lua', 'enve_connection.lua',
+  'enve_sessions.lua', 'enve_batch.lua', 'enve_gallery.lua', 'enve_labels.lua', 'enve_discovery.lua', 'enve_scan.lua',
+]) {
+  const path = 'enve.koplugin/' + file
+  plugin.addBuffer(await readFile('koreader/' + path), path)
+}
+plugin.end()
+await pipeline(plugin.outputStream, createWriteStream('web/generated/enve.koplugin.zip'))
 await build({
   entryPoints: ['web/reader.js'],
   outfile: 'web/generated/reader.js',
@@ -53,3 +66,11 @@ await build({
   minify: true,
   plugins: [isolatePublication],
 })
+
+const pdf = 'node_modules/pdfjs-dist/'
+const pdfOutput = 'web/generated/pdf/'
+await mkdir(pdfOutput, { recursive: true })
+await Promise.all([
+  ...['pdf.min.mjs', 'pdf.worker.min.mjs'].map((name) => copyFile(pdf + 'legacy/build/' + name, pdfOutput + name)),
+  ...['cmaps', 'standard_fonts', 'iccs', 'wasm'].map((name) => cp(pdf + name, pdfOutput + name, { recursive: true })),
+])

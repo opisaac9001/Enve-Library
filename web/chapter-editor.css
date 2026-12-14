@@ -1,0 +1,334 @@
+.chapter-editor {
+  width: min(720px, calc(100vw - 28px));
+  max-height: calc(100dvh - 36px);
+  padding: clamp(16px, 4vw, 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.chapter-editor h2 {
+  margin: 0 0 4px;
+}
+.chapter-editor-summary,
+.chapter-editor-hint {
+  color: var(--text-dim);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.chapter-editor-hint {
+  margin: 10px 0 14px;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.chapter-editor-body {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.chapter-editor-tools,
+.chapter-editor .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chapter-editor .dialog-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.chapter-editor-confirm {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.chapter-editor-confirm:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chapter-editor-confirm .dialog-actions {
+  margin-top: 10px;
+}
+.chapter-editor-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.chapter-row {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) 9.5em 38px 38px;
+  grid-template-areas: 'num title start add del' '. error error error error';
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.chapter-number {
+  grid-area: num;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+}
+.chapter-row input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.chapter-row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.chapter-row input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.chapter-row input[readonly] {
+  color: var(--text-faint);
+  background: transparent;
+}
+.chapter-title {
+  grid-area: title;
+}
+.chapter-start {
+  grid-area: start;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.chapter-row [data-action='insert'] {
+  grid-area: add;
+}
+.chapter-row [data-action='remove'] {
+  grid-area: del;
+}
+.chapter-row .btn-icon {
+  font-size: 18px;
+}
+.chapter-row .btn-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.chapter-row-error {
+  grid-area: error;
+  color: var(--danger);
+  font-size: 13px;
+}
+.chapter-row-error:empty {
+  display: none;
+}
+.chapter-editor-error {
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 14px;
+}
+.chapter-editor-error:has(p:empty) {
+  margin-top: 0;
+}
+.chapter-editor-error .btn {
+  margin-top: 8px;
+}
+.chapter-editor[aria-busy='true'] .chapter-editor-list {
+  opacity: 0.6;
+}
+.chapter-lookup {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.chapter-lookup h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.chapter-lookup-note,
+.chapter-lookup-meta,
+.chapter-lookup-status {
+  color: var(--text-dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.chapter-lookup-note {
+  color: var(--text-faint);
+}
+.chapter-lookup-status:empty {
+  display: none;
+}
+.chapter-lookup-status {
+  margin-top: 8px;
+}
+.chapter-lookup-query {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chapter-lookup-query label {
+  display: grid;
+  gap: 4px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.chapter-lookup-query input,
+.chapter-lookup-query select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+.chapter-lookup-query input {
+  width: calc(10ch + 28px);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+.chapter-lookup-query input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.chapter-lookup :is(input, select, .chapter-lookup-preview):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.chapter-lookup[aria-busy='true'] .chapter-lookup-status {
+  color: var(--text);
+}
+.chapter-lookup-results {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chapter-lookup-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.chapter-lookup-variants label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  cursor: pointer;
+}
+.chapter-lookup-variants label:has(:checked) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.chapter-lookup-variants input {
+  accent-color: var(--accent);
+}
+.chapter-lookup-warning {
+  padding: 8px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+.chapter-lookup-preview {
+  max-height: 14rem;
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  list-style: none;
+}
+.chapter-lookup-preview li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.chapter-lookup-pages {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.chapter-lookup-title {
+  overflow-wrap: anywhere;
+}
+.chapter-lookup-time {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.chapter-lookup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.chapter-file-pick {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.chapter-file-pick input {
+  max-width: 100%;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .chapter-editor {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .chapter-row {
+    grid-template-columns: 2em minmax(0, 1fr) 38px 38px;
+    grid-template-areas: 'num title title title' '. start add del' '. error error error';
+  }
+  .chapter-row input {
+    font-size: 16px;
+  }
+  .chapter-editor .dialog-actions {
+    position: sticky;
+    bottom: calc(-1 * max(16px, env(safe-area-inset-bottom)));
+    padding: 12px 0 max(4px, env(safe-area-inset-bottom));
+    background: var(--surface);
+  }
+  .chapter-editor .dialog-actions .btn {
+    flex: 1;
+  }
+  .chapter-lookup {
+    padding: 12px;
+  }
+  .chapter-lookup-query input,
+  .chapter-lookup-query select {
+    font-size: 16px;
+  }
+  .chapter-lookup-query .btn,
+  .chapter-lookup-actions .btn {
+    flex: 1;
+  }
+  .chapter-editor-confirm .dialog-actions {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+}

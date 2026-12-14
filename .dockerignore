@@ -2,6 +2,7 @@
 !package.json
 !package-lock.json
 !tools/
+!koreader/
 !server.mjs
 !README.md
 !LICENSE
@@ -10,3 +11,9 @@
 web/generated/
 !vendor/
 vendor/grimmory/backend/
+
+tools/generated/
+**/metadata.db*
+**/app.db*
+**/calibre-history-*.json
+**/calibre-catalog-*.json

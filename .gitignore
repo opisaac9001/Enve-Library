@@ -1,9 +1,15 @@
 /data/
 .env
 *.sqlite*
+app.db*
+metadata.db*
+calibre-history-*.json
+calibre-catalog-*.json
 .DS_Store
 node_modules/
 **/.gradle/
 /vendor/grimmory/backend/build/
 
 /web/generated/
+
+/tools/generated/

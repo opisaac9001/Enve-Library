@@ -1,0 +1,111 @@
+#kobo-delivery {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+#kobo-delivery summary {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+#kobo-delivery-mode {
+  margin-left: 4px;
+  color: var(--text-faint);
+  font-size: 13px;
+  font-weight: normal;
+}
+#kobo-delivery-form {
+  margin: 0 14px 12px;
+}
+#kobo-delivery-modes,
+#kobo-delivery-kepub {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#kobo-delivery-kepub {
+  margin-left: 28px;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent-soft);
+}
+#kobo-delivery-kepub[hidden] {
+  display: none;
+}
+.kobo-delivery-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 11px 4px;
+  cursor: pointer;
+}
+.kobo-delivery-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kobo-delivery-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+#kobo-delivery-form fieldset:disabled .kobo-delivery-option,
+#kobo-delivery-form fieldset:disabled .kobo-delivery-limit {
+  cursor: default;
+  opacity: 0.6;
+}
+.kobo-delivery-hint,
+#kobo-delivery-status {
+  margin: 0 0 10px 28px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+#kobo-delivery-kepub .kobo-delivery-hint {
+  margin-left: 28px;
+}
+#kobo-delivery-status:empty {
+  display: none;
+}
+.kobo-delivery-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 13px;
+}
+#kobo-delivery-limit {
+  width: 7ch;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+}
+#kobo-delivery-limit[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+#kobo-delivery-kepub > .kobo-delivery-limit + .kobo-delivery-hint {
+  margin-left: 0;
+}
+#kobo-delivery-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#kobo-delivery .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+#kobo-delivery-save:disabled {
+  color: var(--ink-on-accent);
+  opacity: 0.65;
+}

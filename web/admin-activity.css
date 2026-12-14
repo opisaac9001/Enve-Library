@@ -1,0 +1,129 @@
+#admin-activity {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+#admin-activity[hidden],
+.activity-body[hidden],
+.activity-pager[hidden] {
+  display: none;
+}
+#admin-activity h3:focus {
+  outline: none;
+}
+.activity-body {
+  display: grid;
+  gap: 12px;
+}
+.activity-hint,
+#admin-activity small {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.activity-hint:empty {
+  display: none;
+}
+
+.activity-filters {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.activity-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.activity-field label {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+#admin-activity select {
+  margin-top: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.activity-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-entry {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.activity-entry:first-child {
+  border-top: 1px solid var(--line);
+}
+.activity-entry[data-outcome='failure'] {
+  padding-left: 10px;
+  border-left: 3px solid var(--danger);
+}
+.activity-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.activity-row-head strong {
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.activity-actor {
+  color: var(--text);
+}
+.activity-actor[data-missing] {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.activity-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.activity-tag[data-tone='failure'] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.activity-empty {
+  padding: 14px 0;
+  color: var(--text-dim);
+  font-size: 14px;
+  text-align: center;
+}
+
+.activity-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+@media (max-width: 480px) {
+  #admin-activity .btn,
+  #admin-activity select {
+    min-height: 44px;
+  }
+  .activity-pager .btn {
+    flex: 1 1 0;
+  }
+}

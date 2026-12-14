@@ -1,0 +1,107 @@
+.migration-run.rollback-run {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+}
+.rollback-run > input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.rollback-run > input:disabled + .migration-text label {
+  cursor: default;
+}
+
+.rollback-bar {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.rollback-bar:focus {
+  outline: none;
+}
+.rollback-tally {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+}
+.rollback-picks {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+.rollback-picks:empty {
+  display: none;
+}
+.rollback-picks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rollback-picks li > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.rollback-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rollback-section h5 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+.rollback-review .migration-item:is([data-status='existing'], [data-status='protected']) .migration-text {
+  opacity: 0.75;
+}
+.rollback-review .migration-item .migration-detail.rollback-link,
+.rollback-review .migration-item:is([data-status='protected'], [data-status='hidden']) .migration-detail {
+  padding-left: 8px;
+  border-left: 2px solid var(--accent);
+}
+.rollback-review .migration-item[data-needs='true'] .migration-detail:is(.rollback-link, :last-child) {
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+.rollback-review .migration-item[data-needs='true'] {
+  box-shadow: inset 3px 0 0 var(--danger);
+  padding-left: 8px;
+}
+
+@media (max-width: 480px) {
+  .migration-run.rollback-run {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .rollback-run > .btn {
+    grid-column: 2;
+    justify-self: stretch;
+  }
+  .rollback-run > input {
+    width: 22px;
+    height: 22px;
+  }
+  .rollback-bar .migration-actions .btn,
+  .rollback-picks .btn,
+  .rollback-review .migration-toolbar .btn {
+    flex: 1 1 auto;
+  }
+  .rollback-picks .btn {
+    min-height: 44px;
+  }
+}
